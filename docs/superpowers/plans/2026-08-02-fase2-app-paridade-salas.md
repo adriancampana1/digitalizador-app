@@ -43,14 +43,14 @@
   - `interface CreateRoomPayload { name, storageProvider, baseFolderPath?, credentials? }`
   - `roomHttpService` (default export) com: `listMyRooms()`, `createRoom(payload)`, `joinRoom(accessCode)`, `getRoom(roomId)`, `updateCredentials(roomId, credentials)`, `listProviders()`
 
-- [ ] **Step 1: Criar a branch**
+- [x] **Step 1: Criar a branch**
 
 ```bash
 cd digitalizador-app
 git checkout -b feature/app-salas-multi-provider
 ```
 
-- [ ] **Step 2: Corrigir o enum StorageProvider**
+- [x] **Step 2: Corrigir o enum StorageProvider**
 
 Em `src/features/document/types/index.ts`, o valor de `google_drive` está errado (`'google-drive'`) e há valores que o backend não suporta. Substituir o enum por:
 
@@ -64,7 +64,7 @@ export enum StorageProvider {
 
 Rodar `npx tsc --noEmit` e corrigir os usos que quebrarem (referências a `StorageProvider.dropbox` / `StorageProvider.local`, se houver).
 
-- [ ] **Step 3: Criar os tipos da feature room**
+- [x] **Step 3: Criar os tipos da feature room**
 
 `src/features/room/types/index.ts`:
 
@@ -113,7 +113,7 @@ export interface CreateRoomPayload {
 }
 ```
 
-- [ ] **Step 4: Criar o serviço HTTP**
+- [x] **Step 4: Criar o serviço HTTP**
 
 `src/features/room/http/roomHttpService.ts`:
 
@@ -171,14 +171,14 @@ class RoomHttpService implements RoomHttpServicePropsType {
 export default new RoomHttpService();
 ```
 
-- [ ] **Step 5: Verificar**
+- [x] **Step 5: Verificar**
 
 Run: `npx tsc --noEmit`
 Expected: sem erros.
 Run: `npx eslint src --ext .ts,.tsx`
 Expected: sem erros.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/features/room src/features/document/types/index.ts
@@ -208,7 +208,7 @@ git commit -m "feat: tipos e servico HTTP de salas e providers"
 
 **Por que o header vem do SecureStore e não do store Zustand:** o interceptor do Axios é assíncrono e vive fora do React; ler do storage evita ciclo de dependência com o store (mesmo motivo do `authCallback` existente). O store escreve no storage sempre que a sala ativa muda.
 
-- [ ] **Step 1: Helpers de storage no interceptors.ts**
+- [x] **Step 1: Helpers de storage no interceptors.ts**
 
 Em `src/api/interceptors.ts`, adicionar após os helpers de usuário:
 
@@ -257,7 +257,7 @@ async function handleRequestInterceptor(
 }
 ```
 
-- [ ] **Step 2: Exportar no barrel da api**
+- [x] **Step 2: Exportar no barrel da api**
 
 Em `src/api/index.ts`:
 
@@ -275,7 +275,7 @@ export { isApiError, createApiError, AUTH_TOKEN_KEY } from './types';
 export type { ApiError, ApiResponse } from './types';
 ```
 
-- [ ] **Step 3: Criar o roomStore**
+- [x] **Step 3: Criar o roomStore**
 
 `src/store/room/types.ts`:
 
@@ -371,7 +371,7 @@ export { useRoomStore, useActiveRoom } from './roomStore';
 export type { RoomStore } from './types';
 ```
 
-- [ ] **Step 4: Expor o hook**
+- [x] **Step 4: Expor o hook**
 
 Em `src/hooks/index.ts`, adicionar junto dos outros re-exports:
 
@@ -386,14 +386,14 @@ export const useRoom = useRoomStore;
 export { useActiveRoom } from '@/store/room';
 ```
 
-- [ ] **Step 5: Verificar**
+- [x] **Step 5: Verificar**
 
 Run: `npx tsc --noEmit`
 Expected: sem erros.
 Run: `npx eslint src --ext .ts,.tsx`
 Expected: sem erros.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/store/room src/api src/hooks/index.ts
@@ -422,7 +422,7 @@ git commit -m "feat: roomStore com sala ativa persistida e header X-Room-Id"
 
 **Contexto:** o backend removeu `role` e `tenantId` do usuário e do JWT (migration V13). `useViewOnlyMode` e `setupSkipped` existiam só para o gate "master sem tenant" — o novo gate é "usuário sem nenhuma sala", tratado na Task 7.
 
-- [ ] **Step 1: Tipos de auth**
+- [x] **Step 1: Tipos de auth**
 
 `src/features/auth/types/index.ts` — substituir `AuthResponse` e `User`:
 
@@ -449,7 +449,7 @@ export interface User {
 
 (Manter `AuthHttpServicePropsType` como está — as assinaturas não mudam.)
 
-- [ ] **Step 2: authStore**
+- [x] **Step 2: authStore**
 
 Em `src/store/auth/authStore.ts`:
 
@@ -479,7 +479,7 @@ await useRoomStore.getState().loadRooms();
 
 Em `src/store/auth/types.ts`: remover `setupSkipped` de `AuthState` e `skipSetup` de `AuthActions`.
 
-- [ ] **Step 3: appStore rehidrata sala ativa e salas**
+- [x] **Step 3: appStore rehidrata sala ativa e salas**
 
 Em `src/store/app/appStore.ts`, dentro de `initializeApp`, depois de `await useAuthStore.getState().rehydrate();`:
 
@@ -492,7 +492,7 @@ if (useAuthStore.getState().isAuthenticated) {
 
 (import: `import { useRoomStore } from '@/store/room';`)
 
-- [ ] **Step 4: Remover useViewOnlyMode**
+- [x] **Step 4: Remover useViewOnlyMode**
 
 Deletar `src/hooks/useViewOnlyMode.ts` e o bloco de export correspondente em `src/hooks/index.ts`. Rodar `npx tsc --noEmit` — os consumidores (`ProfileScreen`, `AppNavigator`) vão quebrar; eles são corrigidos nas Tasks 7 e 8. Para manter o build verde neste commit, aplicar já as correções mínimas:
 
@@ -529,14 +529,14 @@ useEffect(() => {
 
 removendo `isLoadingCode`/`setIsLoadingCode` se ficarem sem uso, e o import de `tenantHttpService`.
 
-- [ ] **Step 5: Verificar**
+- [x] **Step 5: Verificar**
 
 Run: `npx tsc --noEmit`
 Expected: sem erros.
 Run: `npx eslint src --ext .ts,.tsx`
 Expected: sem erros.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add -A src
@@ -564,7 +564,7 @@ git commit -m "refactor: auth sem role/tenantId; canCreateRooms e salas no boot"
 
 **Por quê:** sem isso, ao trocar de sala o React Query serve o cache da sala anterior — documentos de uma instituição apareceriam em outra.
 
-- [ ] **Step 1: Padrão a aplicar em cada hook**
+- [x] **Step 1: Padrão a aplicar em cada hook**
 
 Exemplo com `useFolders.ts` (aplicar o mesmo padrão nos demais):
 
@@ -623,7 +623,7 @@ Ajustar o parâmetro genérico de `queryKey` do `useInfiniteQuery` de `typeof in
 
 Aplicar o mesmo em `useFindAllDocuments`, `useFindDocumentsByFolder`, `useSearchDocuments`, `useFolderList`, `useFolderPicker`: prefixo `['room', roomId, ...]` na key e `enabled: !!activeRoomId && <condição original>`.
 
-- [ ] **Step 2: Corrigir as invalidações das mutations**
+- [x] **Step 2: Corrigir as invalidações das mutations**
 
 Em `useCreateFolder`, `useRenameFolder`, `useDeleteFolder`, `useDeleteDocument`, `useUploadScannedDocument`, `useRefreshThumbnail`: as chamadas `invalidateQueries({ queryKey: ['folders'] })` / `['documents']` não batem mais com as novas chaves. Trocar por invalidação por predicado, que continua funcionando com o prefixo de sala:
 
@@ -642,7 +642,7 @@ Localizar todas as ocorrências antes de editar:
 npx eslint --no-eslintrc --version >/dev/null 2>&1; grep -rn "invalidateQueries" src/
 ```
 
-- [ ] **Step 3: Limpar cache ao trocar de sala**
+- [x] **Step 3: Limpar cache ao trocar de sala**
 
 Em `src/store/room/roomStore.ts`, a troca de sala precisa derrubar o cache das queries da sala anterior. Como o store não deve depender do React, expor um callback registrável (mesmo padrão de `authCallback.ts`):
 
@@ -682,14 +682,14 @@ registerRoomChangeCallback(() => {
 
 (import: `import { registerRoomChangeCallback } from './src/api/roomCallback';`)
 
-- [ ] **Step 4: Verificar**
+- [x] **Step 4: Verificar**
 
 Run: `npx tsc --noEmit`
 Expected: sem erros.
 Run: `npx eslint src --ext .ts,.tsx`
 Expected: sem erros.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add -A src App.tsx
@@ -715,7 +715,7 @@ git commit -m "refactor: queries escopadas pela sala ativa com limpeza de cache 
   - `RoomListScreen` (default export), `JoinRoomScreen` (default export)
   - `useJoinRoom()` → `{ join: (accessCode: string) => Promise<Room | null>; isLoading: boolean }`
 
-- [ ] **Step 1: Hook de entrada em sala**
+- [x] **Step 1: Hook de entrada em sala**
 
 `src/features/room/hooks/useJoinRoom.ts`:
 
@@ -759,7 +759,7 @@ export function useJoinRoom() {
 }
 ```
 
-- [ ] **Step 2: RoomCard**
+- [x] **Step 2: RoomCard**
 
 `src/features/room/components/RoomCard.tsx`:
 
@@ -839,7 +839,7 @@ export const RoomCard = ({ room, isActive, onPress }: RoomCardProps) => {
 
 Antes de usar os tokens, conferir os nomes reais em `src/theme/tokens/colors.ts` (`colors.success`, `colors.warning`, `colors.typography`) e as `color` aceitas pelo `AppText`; ajustar para os que existirem.
 
-- [ ] **Step 3: RoomListScreen**
+- [x] **Step 3: RoomListScreen**
 
 `src/features/room/screens/RoomListScreen.tsx`:
 
@@ -949,7 +949,7 @@ export default RoomListScreen;
 
 (As rotas `JoinRoom` / `CreateRoom` são registradas na Task 7 — o TypeScript vai reclamar até lá; a ordem correta é implementar a Task 7 logo em seguida, ou registrar as rotas primeiro se preferir manter o build verde a cada passo. **Recomendado:** fazer o Step 1 da Task 7 (tipos de navegação) antes de rodar a verificação desta task.)
 
-- [ ] **Step 4: JoinRoomScreen**
+- [x] **Step 4: JoinRoomScreen**
 
 `src/features/room/screens/JoinRoomScreen.tsx`:
 
@@ -1034,14 +1034,14 @@ const JoinRoomScreen = () => {
 export default JoinRoomScreen;
 ```
 
-- [ ] **Step 5: Verificar**
+- [x] **Step 5: Verificar**
 
 Run: `npx tsc --noEmit`
 Expected: sem erros (após o Step 1 da Task 7 estar aplicado).
 Run: `npx eslint src --ext .ts,.tsx`
 Expected: sem erros.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/features/room
@@ -1070,7 +1070,7 @@ git commit -m "feat: telas de listagem e entrada em sala"
 
 **Regra central:** a UI nunca conhece providers por nome. Ela renderiza o que `GET /providers` devolver: providers com `available: false` aparecem desabilitados; `authMode: 'CREDENTIALS'` renderiza o formulário a partir de `fields`; `authMode: 'OAUTH'` não pede credenciais e a sala nasce `PENDING` (a conexão é a Fase 3).
 
-- [ ] **Step 1: Hook de providers**
+- [x] **Step 1: Hook de providers**
 
 `src/features/room/hooks/useProviders.ts`:
 
@@ -1100,7 +1100,7 @@ export function useProviders() {
 }
 ```
 
-- [ ] **Step 2: ProviderPicker**
+- [x] **Step 2: ProviderPicker**
 
 `src/features/room/components/ProviderPicker.tsx`:
 
@@ -1158,7 +1158,7 @@ export const ProviderPicker = ({
 );
 ```
 
-- [ ] **Step 3: ProviderCredentialsForm**
+- [x] **Step 3: ProviderCredentialsForm**
 
 `src/features/room/components/ProviderCredentialsForm.tsx`:
 
@@ -1196,7 +1196,7 @@ export const ProviderCredentialsForm = ({
 );
 ```
 
-- [ ] **Step 4: CreateRoomScreen**
+- [x] **Step 4: CreateRoomScreen**
 
 `src/features/room/screens/CreateRoomScreen.tsx`:
 
@@ -1394,14 +1394,14 @@ const CreateRoomScreen = () => {
 export default CreateRoomScreen;
 ```
 
-- [ ] **Step 5: Verificar**
+- [x] **Step 5: Verificar**
 
 Run: `npx tsc --noEmit`
 Expected: sem erros.
 Run: `npx eslint src --ext .ts,.tsx`
 Expected: sem erros.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/features/room
@@ -1433,7 +1433,7 @@ git commit -m "feat: criacao de sala com formulario dinamico por provider"
 
 **Gate de navegação novo:** autenticado **sem nenhuma sala** → stack de salas (`RoomList` como tela inicial). Autenticado **com sala ativa** → app normal. O antigo gate `SetupTenant` (master sem tenant) desaparece junto com `setupSkipped`.
 
-- [ ] **Step 1: Tipos de navegação**
+- [x] **Step 1: Tipos de navegação**
 
 Em `src/navigation/types.ts`:
 
@@ -1450,7 +1450,7 @@ export type RootStackParamList = {
 
 E em `AppStackParamList`, remover `SetupEnvironment: undefined;`.
 
-- [ ] **Step 2: RoomDetailScreen**
+- [x] **Step 2: RoomDetailScreen**
 
 `src/features/room/screens/RoomDetailScreen.tsx`:
 
@@ -1570,7 +1570,7 @@ const RoomDetailScreen = () => {
 export default RoomDetailScreen;
 ```
 
-- [ ] **Step 3: RoomSwitcher**
+- [x] **Step 3: RoomSwitcher**
 
 `src/features/room/components/RoomSwitcher.tsx`:
 
@@ -1608,7 +1608,7 @@ export const RoomSwitcher = ({ onPress }: RoomSwitcherProps) => {
 };
 ```
 
-- [ ] **Step 4: Header da Home com o switcher**
+- [x] **Step 4: Header da Home com o switcher**
 
 Em `src/features/home/components/Header.tsx`, dentro do primeiro `AppContainer` interno (o que exibe "Bem-vindo de volta" + nome), adicionar o switcher abaixo do nome:
 
@@ -1629,7 +1629,7 @@ type HeaderProps = {
 
 E na `HomeScreen`, passar `onSwitchRoom={() => navigation.navigate('RoomList')}`.
 
-- [ ] **Step 5: RootNavigator**
+- [x] **Step 5: RootNavigator**
 
 `src/navigation/RootNavigator.tsx` (substituir):
 
@@ -1685,7 +1685,7 @@ export default RootNavigator;
 
 Sem sala ativa, `App` não é registrada e `RoomList` vira a tela inicial do stack — é o gate. Com sala ativa, `App` é a primeira e as telas de sala continuam acessíveis por navegação.
 
-- [ ] **Step 6: AppNavigator e Profile**
+- [x] **Step 6: AppNavigator e Profile**
 
 Em `src/navigation/AppNavigator.tsx`: remover a `AppStack.Screen name="SetupEnvironment"` e o import de `SetupTenantScreen`.
 
@@ -1697,7 +1697,7 @@ const handleOpenRooms = () => navigation.navigate('RoomList');
 
 Atualizar o item de menu correspondente (label "Minhas salas") e remover imports que ficarem sem uso (`BottomTabNavigationProp`, `AppStackParamList`, `useNavigation`, se aplicável).
 
-- [ ] **Step 7: Deletar a feature tenant**
+- [x] **Step 7: Deletar a feature tenant**
 
 ```bash
 rm -rf src/features/tenant
@@ -1706,14 +1706,14 @@ rm -rf src/features/tenant
 Run: `grep -rn "features/tenant\|tenantHttpService\|SetupTenant" src/`
 Expected: zero resultados.
 
-- [ ] **Step 8: Verificar**
+- [x] **Step 8: Verificar**
 
 Run: `npx tsc --noEmit`
 Expected: sem erros.
 Run: `npx eslint src --ext .ts,.tsx`
 Expected: sem erros.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add -A src
