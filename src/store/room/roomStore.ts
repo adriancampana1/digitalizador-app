@@ -5,6 +5,7 @@ import {
   getActiveRoomId,
   setActiveRoomIdStorage,
 } from '@/api';
+import { triggerRoomChange } from '@/api/roomCallback';
 import roomHttpService from '@/features/room/http/roomHttpService';
 import { isApiError } from '@/utils/api';
 
@@ -34,14 +35,23 @@ export const useRoomStore = create<RoomStore>()((set, get) => ({
       }
 
       set({ rooms, activeRoomId: nextActive, isLoading: false });
+
+      // A sala ativa mudou sem passar por setActiveRoom (a anterior sumiu ou
+      // esta é a primeira carga): o cache da sala anterior não vale mais.
+      if (nextActive !== current) {
+        triggerRoomChange();
+      }
     } catch {
       set({ isLoading: false });
     }
   },
 
   setActiveRoom: async roomId => {
+    if (get().activeRoomId === roomId) return;
+
     await setActiveRoomIdStorage(roomId);
     set({ activeRoomId: roomId });
+    triggerRoomChange();
   },
 
   rehydrateActiveRoom: async () => {

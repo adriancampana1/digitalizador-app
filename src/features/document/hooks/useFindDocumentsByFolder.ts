@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { useRoomStore } from '@/store/room';
 import { isApiError } from '@/utils/api';
 
 import documentHttpService from '../http/document.http.service';
@@ -7,12 +8,15 @@ import documentHttpService from '../http/document.http.service';
 import type { DocumentResponse } from '../types';
 
 export const documentsByFolderKeys = {
-  all: (folderPath: string) => ['documents', 'folder', folderPath] as const,
+  all: (roomId: string, folderPath: string) =>
+    ['room', roomId, 'documents', 'folder', folderPath] as const,
 };
 
 export function useFindDocumentsByFolder(folderPath: string) {
+  const activeRoomId = useRoomStore(state => state.activeRoomId);
+
   return useQuery<DocumentResponse[]>({
-    queryKey: documentsByFolderKeys.all(folderPath),
+    queryKey: documentsByFolderKeys.all(activeRoomId ?? 'none', folderPath),
     queryFn: async () => {
       const response = await documentHttpService.findDocumentsByFolder({
         folderPath,
@@ -20,6 +24,6 @@ export function useFindDocumentsByFolder(folderPath: string) {
       if (isApiError(response)) throw new Error(response.message);
       return response.data.content;
     },
-    enabled: !!folderPath,
+    enabled: !!folderPath && !!activeRoomId,
   });
 }

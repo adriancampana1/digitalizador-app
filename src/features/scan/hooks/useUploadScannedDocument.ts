@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
 
-import { findAllDocumentKeys } from '@/features/document/hooks/useFindAllDocuments';
 import documentHttpService from '@/features/document/http/document.http.service';
 import type { StorageProvider } from '@/features/document/types';
 import { useAppToast } from '@/hooks';
@@ -58,7 +57,7 @@ export function useUploadScannedDocument() {
         }
 
         await queryClient.invalidateQueries({
-          queryKey: findAllDocumentKeys.all,
+          predicate: query => query.queryKey.includes('documents'),
         });
 
         const savedCount = response.data.length;

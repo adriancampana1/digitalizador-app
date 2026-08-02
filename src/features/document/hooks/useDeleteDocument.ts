@@ -7,6 +7,9 @@ export function useDeleteDocument() {
   return useMutation({
     mutationFn: (documentId: string) =>
       documentHttpService.deleteDocument(documentId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['documents'] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        predicate: query => query.queryKey.includes('documents'),
+      }),
   });
 }
