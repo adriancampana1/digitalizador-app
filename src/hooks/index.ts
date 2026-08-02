@@ -1,10 +1,21 @@
 import { useAppStore } from '@/store/app';
 import { useAuthStore } from '@/store/auth';
+import { useRoomStore } from '@/store/room';
 
 /**
  * Hook para acessar o estado e ações de autenticação
  */
 export const useAuth = useAuthStore;
+
+/**
+ * Hook para acessar o estado e ações de salas (rooms)
+ */
+export const useRoom = useRoomStore;
+
+/**
+ * Seletor da sala ativa do usuário
+ */
+export { useActiveRoom } from '@/store/room';
 
 /**
  * Hook para acessar o estado e ações globais do app
