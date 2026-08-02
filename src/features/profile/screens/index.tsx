@@ -3,35 +3,17 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, View } from 'react-native';
 
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import { useNavigation } from '@react-navigation/native';
-import {
-  ArrowLeft,
-  ChevronRight,
-  Copy,
-  LogOut,
-  Settings,
-  Share2,
-} from 'lucide-react-native';
+import { ArrowLeft, Copy, LogOut, Share2 } from 'lucide-react-native';
 
 import { AppContainer } from '@/components/base/AppContainer';
 import { AppText } from '@/components/base/AppText';
 import { env } from '@/configs/env';
-import { tenantHttpService } from '@/features/tenant/http/tenantHttpService';
-import {
-  useAppNavigation,
-  useAppToast,
-  useAuth,
-  useViewOnlyMode,
-} from '@/hooks';
-import type { AppStackParamList, AppTabParamList } from '@/navigation/types';
+import { useActiveRoom, useAppNavigation, useAppToast, useAuth } from '@/hooks';
 import { colors } from '@/theme';
 import { formatPhone } from '@/utils';
 
 import { LogoutModal } from '../components/LogoutModal';
 import { getUserInitials } from '../utils';
-
-import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
-import type { StackNavigationProp } from '@react-navigation/stack';
 
 const FALLBACK_USER_NAME = 'Usuário';
 
@@ -40,35 +22,21 @@ const ProfileScreen = () => {
   const tabBarHeight = useBottomTabBarHeight();
   const { user, logout } = useAuth();
   const { error } = useAppToast();
-  const { isViewOnly } = useViewOnlyMode();
-  const tabNavigation =
-    useNavigation<BottomTabNavigationProp<AppTabParamList>>();
-
-  const handleConfigureEnvironment = () =>
-    tabNavigation
-      .getParent<StackNavigationProp<AppStackParamList>>()
-      ?.navigate('SetupEnvironment');
+  const activeRoom = useActiveRoom();
 
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutModalVisible, setLogoutModalVisible] = useState(false);
   const [accessCode, setAccessCode] = useState<string | null>(null);
-  const [isLoadingCode, setIsLoadingCode] = useState(false);
 
   const userName = user?.name?.trim() || FALLBACK_USER_NAME;
   const phone = useMemo(() => formatPhone(user?.phone), [user?.phone]);
   const userInitials = useMemo(() => getUserInitials(userName), [userName]);
-  const isMaster = user?.role === 'MASTER';
+  const isMaster = activeRoom?.role === 'MASTER';
   const bottomSpacingClass = tabBarHeight > 72 ? 'pb-28' : 'pb-24';
 
   useEffect(() => {
-    if (!isMaster || isViewOnly) return;
-    setIsLoadingCode(true);
-    tenantHttpService
-      .getMyTenant()
-      .then(tenant => setAccessCode(tenant.accessCode))
-      .catch(() => setAccessCode(null))
-      .finally(() => setIsLoadingCode(false));
-  }, [isMaster, isViewOnly]);
+    setAccessCode(activeRoom?.accessCode ?? null);
+  }, [activeRoom]);
 
   const handleBack = () => {
     if (navigation.canGoBack()) {
@@ -171,7 +139,11 @@ const ProfileScreen = () => {
           <View className="flex-row gap-2 mt-3">
             <View className="rounded-full bg-white/15 px-3 py-1">
               <AppText variant="caption" color="inverted">
-                {isMaster ? 'Administrador' : 'Usuário'}
+                {activeRoom
+                  ? isMaster
+                    ? 'Master da sala'
+                    : 'Membro da sala'
+                  : 'Sem sala ativa'}
               </AppText>
             </View>
             <View className="rounded-full bg-success-500/25 px-3 py-1">
@@ -185,108 +157,71 @@ const ProfileScreen = () => {
 
       <ScrollView showsVerticalScrollIndicator={false} className="w-full">
         <View className={`px-6 pt-6 gap-4 ${bottomSpacingClass}`}>
-          {isMaster &&
-            (isViewOnly ? (
-              <View className="rounded-2xl border border-typography-100 bg-background-card overflow-hidden">
-                <Pressable
-                  onPress={handleConfigureEnvironment}
-                  className="flex-row items-center gap-3 px-4 py-4 active:opacity-70"
-                  accessibilityRole="button"
-                  accessibilityLabel="Configurar ambiente"
+          {isMaster && accessCode && (
+            <View className="rounded-2xl border border-typography-100 bg-background-card px-5 py-5 gap-4">
+              <View className="gap-1">
+                <AppText
+                  variant="label"
+                  color="muted"
+                  bold
+                  className="tracking-widest uppercase"
                 >
-                  <View className="w-10 h-10 rounded-xl bg-primary-50 items-center justify-center">
-                    <Settings size={18} color={colors.primary[500]} />
-                  </View>
-                  <View className="flex-1 gap-0.5">
-                    <AppText variant="bodySmall" bold color="default">
-                      Configurar ambiente
-                    </AppText>
-                    <AppText variant="caption" color="muted">
-                      Configure o SharePoint para liberar todas as funções
-                    </AppText>
-                  </View>
-                  <ChevronRight size={16} color={colors.typography[300]} />
-                </Pressable>
+                  Código de acesso
+                </AppText>
+                <AppText variant="caption" color="muted">
+                  Compartilhe com quem precisa entrar na sala {activeRoom?.name}
+                  .
+                </AppText>
               </View>
-            ) : (
-              <View className="rounded-2xl border border-typography-100 bg-background-card px-5 py-5 gap-4">
-                <View className="gap-1">
+
+              <View className="gap-3">
+                <View className="rounded-xl border border-primary-100 bg-primary-50 items-center py-4">
                   <AppText
-                    variant="label"
-                    color="muted"
+                    variant="h3"
+                    color="primary-500"
                     bold
-                    className="tracking-widest uppercase"
+                    className="tracking-widest"
                   >
-                    Código de acesso
-                  </AppText>
-                  <AppText variant="caption" color="muted">
-                    Compartilhe com os membros da sua instituição para que
-                    possam se registrar.
+                    {accessCode}
                   </AppText>
                 </View>
 
-                {isLoadingCode ? (
-                  <View className="h-14 items-center justify-center rounded-xl bg-background-light">
-                    <AppText variant="caption" color="muted">
-                      Carregando...
+                <View className="flex-row gap-2">
+                  <Pressable
+                    onPress={handleCopyCode}
+                    className="flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-typography-100 bg-background-light py-3 active:opacity-70"
+                    accessibilityRole="button"
+                    accessibilityLabel="Copiar código"
+                  >
+                    <Copy size={15} color={colors.typography[600]} />
+                    <AppText
+                      variant="bodySmall"
+                      color="default"
+                      className="font-medium"
+                    >
+                      Copiar
                     </AppText>
-                  </View>
-                ) : accessCode ? (
-                  <View className="gap-3">
-                    <View className="rounded-xl border border-primary-100 bg-primary-50 items-center py-4">
-                      <AppText
-                        variant="h3"
-                        color="primary-500"
-                        bold
-                        className="tracking-widest"
-                      >
-                        {accessCode}
-                      </AppText>
-                    </View>
+                  </Pressable>
 
-                    <View className="flex-row gap-2">
-                      <Pressable
-                        onPress={handleCopyCode}
-                        className="flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-typography-100 bg-background-light py-3 active:opacity-70"
-                        accessibilityRole="button"
-                        accessibilityLabel="Copiar código"
-                      >
-                        <Copy size={15} color={colors.typography[600]} />
-                        <AppText
-                          variant="bodySmall"
-                          color="default"
-                          className="font-medium"
-                        >
-                          Copiar
-                        </AppText>
-                      </Pressable>
-
-                      <Pressable
-                        onPress={handleShareCode}
-                        className="flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-primary-100 bg-primary-50 py-3 active:opacity-70"
-                        accessibilityRole="button"
-                        accessibilityLabel="Compartilhar código"
-                      >
-                        <Share2 size={15} color={colors.primary[500]} />
-                        <AppText
-                          variant="bodySmall"
-                          color="primary-500"
-                          className="font-medium"
-                        >
-                          Compartilhar
-                        </AppText>
-                      </Pressable>
-                    </View>
-                  </View>
-                ) : (
-                  <View className="h-12 items-center justify-center rounded-xl border border-error-100 bg-error-50">
-                    <AppText variant="caption" color="error">
-                      Não foi possível carregar o código
+                  <Pressable
+                    onPress={handleShareCode}
+                    className="flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-primary-100 bg-primary-50 py-3 active:opacity-70"
+                    accessibilityRole="button"
+                    accessibilityLabel="Compartilhar código"
+                  >
+                    <Share2 size={15} color={colors.primary[500]} />
+                    <AppText
+                      variant="bodySmall"
+                      color="primary-500"
+                      className="font-medium"
+                    >
+                      Compartilhar
                     </AppText>
-                  </View>
-                )}
+                  </Pressable>
+                </View>
               </View>
-            ))}
+            </View>
+          )}
 
           <View className="rounded-2xl border border-error-100 bg-error-50/40 overflow-hidden">
             <Pressable

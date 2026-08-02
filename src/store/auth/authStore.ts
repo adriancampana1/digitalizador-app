@@ -8,6 +8,7 @@ import {
   getAuthUser,
   setAuthUser,
 } from '@/api/interceptors';
+import { useRoomStore } from '@/store/room';
 
 import type { AuthStore } from './types';
 
@@ -16,7 +17,6 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
   isLoading: false,
   isAuthenticated: false,
   token: null,
-  setupSkipped: false,
 
   rehydrate: async () => {
     try {
@@ -42,8 +42,8 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
         token: accessToken,
         isAuthenticated: true,
         isLoading: false,
-        setupSkipped: false,
       });
+      await useRoomStore.getState().loadRooms();
     } catch (error) {
       set({ isLoading: false });
       throw error;
@@ -64,8 +64,8 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
         user: data,
         token: data.accessToken,
         isAuthenticated: true,
-        setupSkipped: false,
       });
+      await useRoomStore.getState().loadRooms();
     } finally {
       set({ isLoading: false });
     }
@@ -73,15 +73,13 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
 
   logout: async () => {
     await Promise.all([clearAuthToken(), clearAuthUser()]);
+    await useRoomStore.getState().clearRooms();
     set({
       user: null,
       token: null,
       isAuthenticated: false,
-      setupSkipped: false,
     });
   },
-
-  skipSetup: () => set({ setupSkipped: true }),
 
   updateUser: async partial => {
     const current = get().user;

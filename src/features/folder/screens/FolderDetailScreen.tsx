@@ -17,7 +17,7 @@ import { useFindDocumentsByFolder } from '@/features/document/hooks/useFindDocum
 import { useRefreshThumbnail } from '@/features/document/hooks/useRefreshThumbnail';
 import { useViewOriginal } from '@/features/document/hooks/useViewOriginal';
 import { StorageProvider } from '@/features/document/types';
-import { useAppNavigation, useAppToast, useAuth } from '@/hooks';
+import { useActiveRoom, useAppNavigation, useAppToast } from '@/hooks';
 import type { FolderStackParamList } from '@/navigation';
 import { colors } from '@/theme';
 
@@ -70,9 +70,9 @@ const FolderDetailScreen = ({ route }: FolderDetailScreenRouteProp) => {
   const navigation = useAppNavigation();
   const { folderName, folderPath } = route.params;
   const tabBarHeight = useBottomTabBarHeight();
-  const { user } = useAuth();
+  const activeRoom = useActiveRoom();
   const { error: showError } = useAppToast();
-  const isMaster = user?.role === 'MASTER';
+  const isMaster = activeRoom?.role === 'MASTER';
   const [createModalVisible, setCreateModalVisible] = useState(false);
 
   const {
