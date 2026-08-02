@@ -18,7 +18,7 @@ import { useRefreshThumbnail } from '@/features/document/hooks/useRefreshThumbna
 import { useSearchDocuments } from '@/features/document/hooks/useSearchDocuments';
 import { useViewOriginal } from '@/features/document/hooks/useViewOriginal';
 import type { DocumentResponse } from '@/features/document/types';
-import { useActiveRoom, useAuth, useDebounce } from '@/hooks';
+import { useActiveRoom, useAppNavigation, useAuth, useDebounce } from '@/hooks';
 import type { AppStackParamList, AppTabParamList } from '@/navigation/types';
 
 import { HomeEmptyState } from '../components/EmptyState';
@@ -58,6 +58,7 @@ const HomeScreen = () => {
   const activeRoom = useActiveRoom();
   const isMaster = activeRoom?.role === 'MASTER';
   const deleteDocument = useDeleteDocument();
+  const navigation = useAppNavigation();
   const tabNavigation =
     useNavigation<BottomTabNavigationProp<AppTabParamList>>();
 
@@ -88,6 +89,7 @@ const HomeScreen = () => {
         userName={user?.name?.trim() || 'Usuário'}
         searchText={searchText}
         onSearchChange={setSearchText}
+        onSwitchRoom={() => navigation.navigate('RoomList')}
       />
 
       {activeQuery?.isLoading ? (

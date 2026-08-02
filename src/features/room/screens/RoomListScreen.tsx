@@ -15,6 +15,7 @@ import { colors } from '@/theme';
 import { RoomCard } from '../components/RoomCard';
 import { RoomCardSkeleton } from '../components/RoomCardSkeleton';
 import { RoomScreenHeader } from '../components/RoomScreenHeader';
+import { useEnterRoom } from '../hooks/useEnterRoom';
 import { useProviderLabel } from '../hooks/useProviderLabel';
 
 import type { Room } from '../types';
@@ -51,21 +52,10 @@ const RoomListScreen = () => {
   const activeRoomId = useRoomStore(state => state.activeRoomId);
   const isLoading = useRoomStore(state => state.isLoading);
   const loadRooms = useRoomStore(state => state.loadRooms);
-  const setActiveRoom = useRoomStore(state => state.setActiveRoom);
   const providerLabel = useProviderLabel();
+  const enterRoom = useEnterRoom();
 
   const isFirstLoad = isLoading && rooms.length === 0;
-
-  const handleSelect = useCallback(
-    async (room: Room) => {
-      await setActiveRoom(room.id);
-      navigation.navigate('App', {
-        screen: 'AppTabs',
-        params: { screen: 'Home' },
-      });
-    },
-    [navigation, setActiveRoom]
-  );
 
   const renderItem = useCallback(
     ({ item }: { item: Room }) => (
@@ -73,10 +63,10 @@ const RoomListScreen = () => {
         room={item}
         providerLabel={providerLabel(item.storageProvider)}
         isActive={item.id === activeRoomId}
-        onPress={() => handleSelect(item)}
+        onPress={() => enterRoom(item.id)}
       />
     ),
-    [activeRoomId, handleSelect, providerLabel]
+    [activeRoomId, enterRoom, providerLabel]
   );
 
   return (

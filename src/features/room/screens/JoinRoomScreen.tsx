@@ -6,14 +6,14 @@ import { AppButton } from '@/components/base/AppButton';
 import { AppContainer } from '@/components/base/AppContainer';
 import { AppInput } from '@/components/base/AppInput';
 import { AppSpacer } from '@/components/base/AppSpacer';
-import { useAppNavigation } from '@/hooks';
 
 import { RoomScreenHeader } from '../components/RoomScreenHeader';
+import { useEnterRoom } from '../hooks/useEnterRoom';
 import { useJoinRoom } from '../hooks/useJoinRoom';
 
 const JoinRoomScreen = () => {
-  const navigation = useAppNavigation();
   const { join, isLoading } = useJoinRoom();
+  const enterRoom = useEnterRoom();
   const [accessCode, setAccessCode] = useState('');
 
   const isSubmittable = accessCode.trim().length > 0 && !isLoading;
@@ -24,10 +24,7 @@ const JoinRoomScreen = () => {
     const room = await join(accessCode);
     if (!room) return;
 
-    navigation.navigate('App', {
-      screen: 'AppTabs',
-      params: { screen: 'Home' },
-    });
+    await enterRoom(room.id);
   };
 
   return (

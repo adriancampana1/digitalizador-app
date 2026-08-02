@@ -3,7 +3,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, View } from 'react-native';
 
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import { ArrowLeft, Copy, LogOut, Share2 } from 'lucide-react-native';
+import * as Clipboard from 'expo-clipboard';
+import {
+  ArrowLeft,
+  Building2,
+  ChevronRight,
+  Copy,
+  LogOut,
+  Share2,
+} from 'lucide-react-native';
 
 import { AppContainer } from '@/components/base/AppContainer';
 import { AppText } from '@/components/base/AppText';
@@ -21,7 +29,7 @@ const ProfileScreen = () => {
   const navigation = useAppNavigation();
   const tabBarHeight = useBottomTabBarHeight();
   const { user, logout } = useAuth();
-  const { error } = useAppToast();
+  const { error, success } = useAppToast();
   const activeRoom = useActiveRoom();
 
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -63,11 +71,8 @@ const ProfileScreen = () => {
 
   const handleCopyCode = async () => {
     if (!accessCode) return;
-    try {
-      await Share.share({ message: accessCode, title: 'Código de acesso' });
-    } catch {
-      // dismissed
-    }
+    await Clipboard.setStringAsync(accessCode);
+    success('Código copiado');
   };
 
   const handleLogoutConfirm = async () => {
@@ -157,6 +162,30 @@ const ProfileScreen = () => {
 
       <ScrollView showsVerticalScrollIndicator={false} className="w-full">
         <View className={`px-6 pt-6 gap-4 ${bottomSpacingClass}`}>
+          <View className="rounded-2xl border border-typography-100 bg-background-card overflow-hidden">
+            <Pressable
+              onPress={() => navigation.navigate('RoomList')}
+              className="flex-row items-center gap-3 px-4 py-4 active:opacity-70"
+              accessibilityRole="button"
+              accessibilityLabel="Minhas salas"
+            >
+              <View className="w-10 h-10 rounded-xl bg-primary-50 items-center justify-center">
+                <Building2 size={18} color={colors.primary[500]} />
+              </View>
+              <View className="flex-1 gap-0.5">
+                <AppText variant="bodySmall" bold color="default">
+                  Minhas salas
+                </AppText>
+                <AppText variant="caption" color="muted" numberOfLines={1}>
+                  {activeRoom
+                    ? `Ativa: ${activeRoom.name}`
+                    : 'Entre em uma sala para começar'}
+                </AppText>
+              </View>
+              <ChevronRight size={16} color={colors.typography[300]} />
+            </Pressable>
+          </View>
+
           {isMaster && accessCode && (
             <View className="rounded-2xl border border-typography-100 bg-background-card px-5 py-5 gap-4">
               <View className="gap-1">
