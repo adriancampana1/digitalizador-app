@@ -4,7 +4,7 @@ import { ScrollView, Share, View } from 'react-native';
 
 import { useRoute } from '@react-navigation/native';
 import * as Clipboard from 'expo-clipboard';
-import { Copy, Share2 } from 'lucide-react-native';
+import { Copy, RefreshCw, Share2 } from 'lucide-react-native';
 
 import { AppButton } from '@/components/base/AppButton';
 import { AppContainer } from '@/components/base/AppContainer';
@@ -15,9 +15,15 @@ import type { RootScreenProps } from '@/navigation/types';
 import { useRoomStore } from '@/store/room';
 
 import { RoomScreenHeader } from '../components/RoomScreenHeader';
+import { useConnectProvider } from '../hooks/useConnectProvider';
 import { useEnterRoom } from '../hooks/useEnterRoom';
 import { useProviderLabel } from '../hooks/useProviderLabel';
-import { CONNECTION_META, ROLE_LABEL } from '../utils';
+import {
+  CONNECTION_META,
+  ROLE_LABEL,
+  connectionDetail,
+  needsProviderConnection,
+} from '../utils';
 
 const RoomDetailScreen = () => {
   const route = useRoute<RootScreenProps<'RoomDetail'>['route']>();
@@ -27,6 +33,7 @@ const RoomDetailScreen = () => {
   const activeRoomId = useRoomStore(state => state.activeRoomId);
   const enterRoom = useEnterRoom();
   const providerLabel = useProviderLabel();
+  const { connect, isConnecting } = useConnectProvider();
   const { success: showSuccess } = useAppToast();
 
   const room = useMemo(
@@ -55,6 +62,13 @@ const RoomDetailScreen = () => {
   const connection = CONNECTION_META[room.connectionStatus];
   const ConnectionIcon = connection.Icon;
   const isActive = room.id === activeRoomId;
+
+  const isMaster = room.role === 'MASTER';
+  const needsConnection = needsProviderConnection(room);
+  // Só o master autoriza a conta: o membro vê o estado, mas não a ação.
+  const canConnect = isMaster && room.authMode === 'OAUTH';
+  const showConnectAction = canConnect && needsConnection;
+  const showReconnectAction = canConnect && !needsConnection;
 
   const handleCopyCode = async () => {
     if (!room.accessCode) return;
@@ -100,8 +114,32 @@ const RoomDetailScreen = () => {
             </AppText>
           </View>
           <AppText variant="caption" color="typography-600">
-            {connection.detail}
+            {connectionDetail(room.connectionStatus, room.authMode)}
           </AppText>
+
+          {room.connectedAccount && (
+            <View className="gap-1 pt-1">
+              <AppText variant="caption" color="muted">
+                Conta conectada
+              </AppText>
+              <AppText variant="bodySmall" color="default" numberOfLines={1}>
+                {room.connectedAccount}
+              </AppText>
+            </View>
+          )}
+
+          {showReconnectAction && (
+            <AppButton
+              title="Reconectar conta"
+              leftIcon={RefreshCw}
+              variant="outline"
+              fullWidth
+              isLoading={isConnecting}
+              loadingText="Abrindo o Google"
+              onPress={() => connect(room.id)}
+              className="rounded-2xl mt-1"
+            />
+          )}
         </View>
 
         {room.baseFolderPath && (
@@ -174,11 +212,30 @@ const RoomDetailScreen = () => {
         )}
       </ScrollView>
 
+      {showConnectAction && (
+        <>
+          <AppButton
+            title={
+              room.connectionStatus === 'PENDING'
+                ? 'Conectar conta Google'
+                : 'Reconectar conta Google'
+            }
+            fullWidth
+            isLoading={isConnecting}
+            loadingText="Abrindo o Google"
+            onPress={() => connect(room.id)}
+            className="rounded-2xl shadow-md"
+          />
+          <AppSpacer size="sm" />
+        </>
+      )}
+
       <AppButton
         title={isActive ? 'Ir para a sala' : 'Usar esta sala'}
+        variant={showConnectAction ? 'outline' : 'solid'}
         fullWidth
         onPress={() => enterRoom(room.id)}
-        className="rounded-2xl shadow-md"
+        className={showConnectAction ? 'rounded-2xl' : 'rounded-2xl shadow-md'}
       />
       <AppSpacer size="md" />
     </AppContainer>

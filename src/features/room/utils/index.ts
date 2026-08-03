@@ -2,7 +2,7 @@ import { CircleCheck, CircleX, Clock } from 'lucide-react-native';
 
 import { colors } from '@/theme';
 
-import type { ConnectionStatus } from '../types';
+import type { AuthMode, ConnectionStatus, Room } from '../types';
 import type { LucideIcon } from 'lucide-react-native';
 
 type ConnectionMeta = {
@@ -41,6 +41,33 @@ export const CONNECTION_META: Record<ConnectionStatus, ConnectionMeta> = {
     textColor: 'error-600',
   },
 };
+
+/**
+ * Salas OAUTH se resolvem por login na conta, não por credenciais digitadas.
+ * O `detail` genérico de CONNECTION_META fala em credenciais e mandaria o
+ * usuário para o lugar errado.
+ */
+const OAUTH_CONNECTION_DETAIL: Partial<Record<ConnectionStatus, string>> = {
+  PENDING:
+    'A sala ainda não tem uma conta conectada. Autorize o acesso para começar a enviar documentos.',
+  DISCONNECTED:
+    'O acesso à conta conectada expirou ou foi revogado. Reconecte para voltar a enviar documentos.',
+};
+
+export function connectionDetail(
+  status: ConnectionStatus,
+  authMode: AuthMode
+): string {
+  if (authMode === 'OAUTH') {
+    return OAUTH_CONNECTION_DETAIL[status] ?? CONNECTION_META[status].detail;
+  }
+  return CONNECTION_META[status].detail;
+}
+
+/** A sala usa OAuth e ainda não está utilizável: conectar é o próximo passo. */
+export function needsProviderConnection(room: Room): boolean {
+  return room.authMode === 'OAUTH' && room.connectionStatus !== 'CONNECTED';
+}
 
 export const ROLE_LABEL = {
   MASTER: 'Master',

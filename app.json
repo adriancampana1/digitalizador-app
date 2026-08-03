@@ -2,6 +2,7 @@
   "expo": {
     "name": "Digitalizador CCB",
     "slug": "app-digitalizador",
+    "scheme": "digitalizador",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -35,7 +36,8 @@
         {
           "launchMode": "most-recent"
         }
-      ]
+      ],
+      "expo-web-browser"
     ],
     "extra": {
       "apiUrl": "http://192.168.3.8:8080",

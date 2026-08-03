@@ -31,7 +31,9 @@ export const RoomCard = ({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`Sala ${room.name}`}
-      accessibilityHint={`${providerLabel}. ${ROLE_LABEL[room.role]}. ${connection.label}.`}
+      accessibilityHint={`${providerLabel}. ${ROLE_LABEL[room.role]}. ${connection.label}.${
+        room.connectedAccount ? ` Conta ${room.connectedAccount}.` : ''
+      }`}
       accessibilityState={{ selected: isActive }}
       className={`flex-row items-center gap-3 rounded-2xl border p-4 active:opacity-70 ${
         isActive
@@ -72,6 +74,19 @@ export const RoomCard = ({
           <AppText variant="caption" color={connection.textColor}>
             {connection.label}
           </AppText>
+          {room.connectedAccount && (
+            <>
+              <View className="w-1 h-1 rounded-full bg-typography-300" />
+              <AppText
+                variant="caption"
+                color="typography-600"
+                numberOfLines={1}
+                className="shrink"
+              >
+                {room.connectedAccount}
+              </AppText>
+            </>
+          )}
         </View>
       </View>
 

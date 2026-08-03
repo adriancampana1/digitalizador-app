@@ -15,6 +15,9 @@ interface RoomHttpServicePropsType {
     credentials: Record<string, string>
   ) => Promise<void>;
   listProviders: () => Promise<ApiResponse<ProviderMetadata[]> | ApiError>;
+  getOAuthUrl: (
+    roomId: string
+  ) => Promise<ApiResponse<{ authorizationUrl: string }> | ApiError>;
 }
 
 class RoomHttpService implements RoomHttpServicePropsType {
@@ -45,6 +48,12 @@ class RoomHttpService implements RoomHttpServicePropsType {
 
   async listProviders(): Promise<ApiResponse<ProviderMetadata[]> | ApiError> {
     return apiClient.get('/providers');
+  }
+
+  async getOAuthUrl(
+    roomId: string
+  ): Promise<ApiResponse<{ authorizationUrl: string }> | ApiError> {
+    return apiClient.get(`/rooms/${roomId}/storage/oauth/url`);
   }
 }
 

@@ -16,6 +16,8 @@ export interface Room {
   accessCode: string | null;
   baseFolderPath: string | null;
   status: string;
+  /** E-mail da conta conectada (providers OAUTH). Null para providers de credenciais. */
+  connectedAccount: string | null;
 }
 
 export interface ProviderField {
