@@ -6,7 +6,6 @@ import { useAppNavigation } from '@/hooks';
 
 import { SaveDocumentModal } from '../components/SaveDocumentModal';
 import { useDocumentScanner } from '../hooks/useDocumentScanner';
-import { useLocalSaveDocument } from '../hooks/useLocalSaveDocument';
 import { useUploadScannedDocument } from '../hooks/useUploadScannedDocument';
 
 import type { ScannedPage } from '../types';
@@ -18,7 +17,6 @@ const ScanScreen = () => {
   const [frozenPages, setFrozenPages] = useState<ScannedPage[]>([]);
 
   const { upload, isLoading: isUploading } = useUploadScannedDocument();
-  const { save, isLoading: isSaving } = useLocalSaveDocument();
 
   // Rastreia o status anterior para distinguir "idle inicial"
   // de "idle pós-cancelamento" (o hook volta para idle ao cancelar).
@@ -65,9 +63,7 @@ const ScanScreen = () => {
         onClose={handleModalClose}
         onSuccess={handleSaveSuccess}
         upload={upload}
-        save={save}
         isUploading={isUploading}
-        isSaving={isSaving}
       />
     </View>
   );

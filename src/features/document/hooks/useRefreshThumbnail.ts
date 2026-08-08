@@ -4,7 +4,6 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { isApiError } from '@/utils/api';
 
-import { findAllDocumentKeys } from './useFindAllDocuments';
 import documentHttpService from '../http/document.http.service';
 
 import type { DocumentResponse } from '../types';
@@ -23,7 +22,7 @@ export function useRefreshThumbnail() {
         prev?.map(doc => (doc.id === documentId ? updatedDocument : doc));
 
       queryClient.setQueriesData<DocumentResponse[]>(
-        { queryKey: findAllDocumentKeys.all },
+        { predicate: query => query.queryKey.includes('documents') },
         updateList
       );
     },

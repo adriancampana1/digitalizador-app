@@ -11,8 +11,7 @@ import HomeScreen from '@/features/home/screens/HomeScreen';
 import ProfileScreen from '@/features/profile/screens';
 import ScanScreen from '@/features/scan/screens';
 import SearchScreen from '@/features/search/screens/SearchScreen';
-import SetupTenantScreen from '@/features/tenant/screens/SetupTenantScreen';
-import { useAuthStore } from '@/store/auth/authStore';
+import { useRoomStore } from '@/store/room';
 
 import FolderDetailScreen from '../features/folder/screens/FolderDetailScreen';
 
@@ -64,25 +63,17 @@ const AppTabNavigator = () => {
         listeners={({ navigation }) => ({
           tabPress: e => {
             e.preventDefault();
-            const user = useAuthStore.getState().user;
-            const isViewOnly = user?.role === 'MASTER' && !user?.tenantId;
-            if (isViewOnly) {
+            const activeRoomId = useRoomStore.getState().activeRoomId;
+
+            if (!activeRoomId) {
               Alert.alert(
-                'Ambiente não configurado',
-                'Configure o ambiente para digitalizar documentos.',
-                [
-                  { text: 'Cancelar', style: 'cancel' },
-                  {
-                    text: 'Configurar agora',
-                    onPress: () =>
-                      navigation
-                        .getParent<StackNavigationProp<AppStackParamList>>()
-                        ?.navigate('SetupEnvironment'),
-                  },
-                ]
+                'Nenhuma sala ativa',
+                'Entre em uma sala ou crie uma para digitalizar documentos.',
+                [{ text: 'OK' }]
               );
               return;
             }
+
             navigation
               .getParent<StackNavigationProp<AppStackParamList>>()
               ?.navigate('ScanFlow');
@@ -112,7 +103,6 @@ const AppNavigator = () => (
         cardStyle: { backgroundColor: 'transparent' },
       }}
     />
-    <AppStack.Screen name="SetupEnvironment" component={SetupTenantScreen} />
     <AppStack.Screen name="AllDocuments" component={AllDocumentsScreen} />
   </AppStack.Navigator>
 );

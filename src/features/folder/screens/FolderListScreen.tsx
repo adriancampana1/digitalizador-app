@@ -15,7 +15,7 @@ import { useFindDocumentsByFolder } from '@/features/document/hooks/useFindDocum
 import { useRefreshThumbnail } from '@/features/document/hooks/useRefreshThumbnail';
 import { useViewOriginal } from '@/features/document/hooks/useViewOriginal';
 import { StorageProvider } from '@/features/document/types';
-import { useAppNavigation, useAppToast, useAuth } from '@/hooks';
+import { useActiveRoom, useAppNavigation, useAppToast } from '@/hooks';
 import { colors } from '@/theme';
 
 import { CreateFolderModal } from '../components/CreateFolderModal';
@@ -77,9 +77,9 @@ const SectionHeader = ({ title, count }: { title: string; count: number }) => (
 const FolderListScreen = () => {
   const navigation = useAppNavigation();
   const tabBarHeight = useBottomTabBarHeight();
-  const { user } = useAuth();
+  const activeRoom = useActiveRoom();
   const { error: showError } = useAppToast();
-  const isMaster = user?.role === 'MASTER';
+  const isMaster = activeRoom?.role === 'MASTER';
   const [createModalVisible, setCreateModalVisible] = useState(false);
 
   const {

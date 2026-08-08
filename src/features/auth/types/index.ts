@@ -4,8 +4,7 @@ export interface AuthResponse {
   accessToken: string;
   name: string;
   phone: string;
-  tenantId: string | null;
-  role: 'MASTER' | 'USER';
+  canCreateRooms: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -13,11 +12,9 @@ export interface AuthResponse {
 export interface User {
   id: string;
   phone: string;
-  password: string;
   name: string;
   status: string;
-  tenantId: string | null;
-  role: 'MASTER' | 'USER';
+  canCreateRooms: boolean;
   createdAt: string;
   updatedAt: string;
 }

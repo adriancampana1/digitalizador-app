@@ -16,7 +16,7 @@ import { useInfiniteDocuments } from '@/features/document/hooks/useInfiniteDocum
 import { useRefreshThumbnail } from '@/features/document/hooks/useRefreshThumbnail';
 import { useViewOriginal } from '@/features/document/hooks/useViewOriginal';
 import type { DocumentResponse } from '@/features/document/types';
-import { useAppNavigation, useAuth } from '@/hooks';
+import { useActiveRoom, useAppNavigation } from '@/hooks';
 import { colors } from '@/theme';
 
 const Header = ({ onBack }: { onBack: () => void }) => (
@@ -72,8 +72,8 @@ const ListDocumentCardSkeleton = () => (
 );
 
 const AllDocumentsScreen = () => {
-  const { user } = useAuth();
-  const isMaster = user?.role === 'MASTER';
+  const activeRoom = useActiveRoom();
+  const isMaster = activeRoom?.role === 'MASTER';
 
   const {
     data,

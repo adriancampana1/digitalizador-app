@@ -2,10 +2,8 @@ import type { ApiError, ApiResponse } from '@/api';
 
 export enum StorageProvider {
   sharepoint = 'sharepoint',
-  google_drive = 'google-drive',
+  google_drive = 'google_drive',
   onedrive = 'onedrive',
-  dropbox = 'dropbox',
-  local = 'local',
 }
 
 export interface DocumentResponse {

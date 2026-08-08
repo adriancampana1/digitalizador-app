@@ -2,8 +2,6 @@ export type FilterId = 'original' | 'enhanced' | 'grayscale' | 'binarized';
 
 export type OutputFormat = 'pdf' | 'jpeg';
 
-export type SaveDestinationType = 'upload' | 'download';
-
 export interface DocumentFilter {
   id: FilterId;
   label: string;

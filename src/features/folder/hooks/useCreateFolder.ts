@@ -15,6 +15,9 @@ export function useCreateFolder() {
       folderName: string;
     }) =>
       folderHttpService.createFolder(storageProvider, parentPath, folderName),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['folders'] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        predicate: query => query.queryKey.includes('folders'),
+      }),
   });
 }

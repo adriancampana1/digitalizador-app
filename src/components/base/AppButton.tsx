@@ -40,8 +40,10 @@ export const AppButton = ({
   className,
 }: AppButtonPropsType) => {
   const fullWidthClass = fullWidth ? 'w-full' : '';
+  // `className` vem por último de propósito: quem precisa de um botão menor
+  // dentro de cartão (RoomCard) sobrescreve a altura padrão.
   const combinedClassName =
-    `${fullWidthClass} rounded-lg h-16 ${className ?? ''}`.trim();
+    `${fullWidthClass} rounded-lg h-14 ${className ?? ''}`.trim();
 
   return (
     <Button
@@ -54,7 +56,7 @@ export const AppButton = ({
     >
       {isLoading && <ButtonSpinner />}
       {!isLoading && leftIcon && <ButtonIcon as={leftIcon} />}
-      <ButtonText className="text-lg mx-1">
+      <ButtonText className="text-md mx-1">
         {isLoading && loadingText ? loadingText : title}
       </ButtonText>
       {!isLoading && rightIcon && <ButtonIcon as={rightIcon} />}

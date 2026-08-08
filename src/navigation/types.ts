@@ -37,13 +37,16 @@ export type FolderStackParamList = {
 export type AppStackParamList = {
   AppTabs: NavigatorScreenParams<AppTabParamList>;
   ScanFlow: undefined;
-  SetupEnvironment: undefined;
+  AllDocuments: undefined;
 };
 
 export type RootStackParamList = {
   Auth: NavigatorScreenParams<AuthStackParamList>;
   App: NavigatorScreenParams<AppStackParamList>;
-  SetupTenant: undefined;
+  RoomList: undefined;
+  CreateRoom: undefined;
+  JoinRoom: undefined;
+  RoomDetail: { roomId: string };
 };
 
 export type AuthScreenProps<T extends keyof AuthStackParamList> =

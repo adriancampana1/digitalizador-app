@@ -2,6 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { create } from 'zustand';
 
 import { useAuthStore } from '@/store/auth/authStore';
+import { useRoomStore } from '@/store/room';
 
 import type { AppStore } from './types';
 
@@ -27,6 +28,11 @@ export const useAppStore = create<AppStore>()(set => ({
       }
 
       await useAuthStore.getState().rehydrate();
+
+      if (useAuthStore.getState().isAuthenticated) {
+        await useRoomStore.getState().rehydrateActiveRoom();
+        await useRoomStore.getState().loadRooms();
+      }
     } catch {
       set({ isFirstLaunch: false });
     }

@@ -44,6 +44,12 @@ async function handleRequestInterceptor(
     config.headers.Authorization = `Bearer ${token}`;
   }
 
+  const roomId = await getActiveRoomId();
+
+  if (roomId) {
+    config.headers['X-Room-Id'] = roomId;
+  }
+
   return config;
 }
 
@@ -63,6 +69,28 @@ export async function setAuthUser(user: AuthResponse): Promise<void> {
 export async function clearAuthUser(): Promise<void> {
   try {
     await SecureStore.deleteItemAsync(AUTH_USER_KEY);
+  } catch {
+    //
+  }
+}
+
+const ACTIVE_ROOM_KEY = 'active_room_id';
+
+export async function getActiveRoomId(): Promise<string | null> {
+  try {
+    return await SecureStore.getItemAsync(ACTIVE_ROOM_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export async function setActiveRoomIdStorage(roomId: string): Promise<void> {
+  await SecureStore.setItemAsync(ACTIVE_ROOM_KEY, roomId);
+}
+
+export async function clearActiveRoomId(): Promise<void> {
+  try {
+    await SecureStore.deleteItemAsync(ACTIVE_ROOM_KEY);
   } catch {
     //
   }

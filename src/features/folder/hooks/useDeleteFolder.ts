@@ -12,6 +12,9 @@ export function useDeleteFolder() {
       storageProvider: string;
       itemId: string;
     }) => folderHttpService.deleteFolder(storageProvider, itemId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['folders'] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        predicate: query => query.queryKey.includes('folders'),
+      }),
   });
 }

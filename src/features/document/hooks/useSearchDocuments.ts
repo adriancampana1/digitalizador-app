@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { useRoomStore } from '@/store/room';
 import { isApiError } from '@/utils/api';
 
 import documentHttpService from '../http/document.http.service';
@@ -7,12 +8,15 @@ import documentHttpService from '../http/document.http.service';
 import type { DocumentResponse } from '../types';
 
 export const searchDocumentKeys = {
-  byText: (searchText: string) => ['documents', 'search', searchText] as const,
+  byText: (roomId: string, searchText: string) =>
+    ['room', roomId, 'documents', 'search', searchText] as const,
 };
 
 export function useSearchDocuments(searchText: string) {
+  const activeRoomId = useRoomStore(state => state.activeRoomId);
+
   return useQuery<DocumentResponse[]>({
-    queryKey: searchDocumentKeys.byText(searchText),
+    queryKey: searchDocumentKeys.byText(activeRoomId ?? 'none', searchText),
     queryFn: async () => {
       const response = await documentHttpService.searchDocuments({
         searchText,
@@ -22,7 +26,7 @@ export function useSearchDocuments(searchText: string) {
 
       return response.data;
     },
-    enabled: searchText.trim().length > 0,
+    enabled: searchText.trim().length > 0 && !!activeRoomId,
     staleTime: 1000 * 30,
   });
 }

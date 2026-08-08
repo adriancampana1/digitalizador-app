@@ -9,7 +9,6 @@ import { FlatList, RefreshControl } from 'react-native-gesture-handler';
 import { AppContainer } from '@/components/base/AppContainer';
 import { AppSpacer } from '@/components/base/AppSpacer';
 import { AppText } from '@/components/base/AppText';
-import { EnvironmentSetupBanner } from '@/components/base/EnvironmentSetupBanner';
 import DocumentCard from '@/components/shared/DocumentCard';
 import { DocumentCardSkeleton } from '@/components/shared/DocumentCardSkeleton';
 import { useDeleteDocument } from '@/features/document/hooks/useDeleteDocument';
@@ -19,7 +18,7 @@ import { useRefreshThumbnail } from '@/features/document/hooks/useRefreshThumbna
 import { useSearchDocuments } from '@/features/document/hooks/useSearchDocuments';
 import { useViewOriginal } from '@/features/document/hooks/useViewOriginal';
 import type { DocumentResponse } from '@/features/document/types';
-import { useAuth, useDebounce, useViewOnlyMode } from '@/hooks';
+import { useActiveRoom, useAppNavigation, useAuth, useDebounce } from '@/hooks';
 import type { AppStackParamList, AppTabParamList } from '@/navigation/types';
 
 import { HomeEmptyState } from '../components/EmptyState';
@@ -55,17 +54,13 @@ const HomeScreen = () => {
   const [searchText, setSearchText] = useState<string>('');
   const debouncedSearch = useDebounce(searchText, 300);
   const tabBarHeight = useBottomTabBarHeight();
-  const { isViewOnly } = useViewOnlyMode();
   const { user } = useAuth();
-  const isMaster = user?.role === 'MASTER';
+  const activeRoom = useActiveRoom();
+  const isMaster = activeRoom?.role === 'MASTER';
   const deleteDocument = useDeleteDocument();
+  const navigation = useAppNavigation();
   const tabNavigation =
     useNavigation<BottomTabNavigationProp<AppTabParamList>>();
-
-  const handleConfigurePress = () =>
-    tabNavigation
-      .getParent<StackNavigationProp<AppStackParamList>>()
-      ?.navigate('SetupEnvironment');
 
   const handleVerTodos = () =>
     tabNavigation
@@ -94,8 +89,8 @@ const HomeScreen = () => {
         userName={user?.name?.trim() || 'Usuário'}
         searchText={searchText}
         onSearchChange={setSearchText}
+        onSwitchRoom={() => navigation.navigate('RoomList')}
       />
-      {isViewOnly && <EnvironmentSetupBanner onPress={handleConfigurePress} />}
 
       {activeQuery?.isLoading ? (
         <>

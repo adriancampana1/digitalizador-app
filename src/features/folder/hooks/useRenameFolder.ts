@@ -14,6 +14,9 @@ export function useRenameFolder() {
       itemId: string;
       newName: string;
     }) => folderHttpService.renameFolder(storageProvider, itemId, newName),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['folders'] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        predicate: query => query.queryKey.includes('folders'),
+      }),
   });
 }
