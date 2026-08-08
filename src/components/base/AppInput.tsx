@@ -36,6 +36,7 @@ type AppInputPropsType = Omit<
   leftIcon?: React.ComponentType<any>;
   rightIcon?: React.ComponentType<any>;
   onRightIconPress?: () => void;
+  rightIconLabel?: string;
   className?: string;
   inputClassName?: string;
 };
@@ -63,6 +64,7 @@ export const AppInput = forwardRef<TextInput, AppInputPropsType>(
       leftIcon: LeftIcon,
       rightIcon: RightIcon,
       onRightIconPress,
+      rightIconLabel,
       className,
       inputClassName,
       ...inputProps
@@ -118,7 +120,12 @@ export const AppInput = forwardRef<TextInput, AppInputPropsType>(
           />
 
           {RightIcon && (
-            <Pressable onPress={onRightIconPress} hitSlop={8}>
+            <Pressable
+              onPress={onRightIconPress}
+              hitSlop={8}
+              accessibilityRole={onRightIconPress ? 'button' : undefined}
+              accessibilityLabel={rightIconLabel}
+            >
               <Icon
                 as={RightIcon}
                 size="lg"
