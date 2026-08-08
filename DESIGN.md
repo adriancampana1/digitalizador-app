@@ -76,7 +76,7 @@ Cartão de conteúdo: `rounded-2xl`. Chip de ícone: `rounded-md`/`rounded-lg`. 
 
 - **`AppContainer`** — wrapper de tela/seção. Props `flex`, `backgroundColor`, `alignItems`, `spacing`, `paddingHorizontal` (default `2xl`), `paddingVertical` (default `lg`), `variant="safeAreaView"`. O `spacing` vira `gap-*`; passe `spacing="none"` quando controlar espaço com `AppSpacer`.
 - **`AppText`** — ver tabela acima. Aceita atalho semântico (`default`/`muted`/`link`/`success`/`error`/`warning`) ou escala (`primary-500`, `typography-400`).
-- **`AppButton`** — altura fixa `h-16`, `rounded-lg`, texto 18px. Props `variant` (`solid`/`outline`/`link`), `action`, `isLoading`, `loadingText`, `isDisabled`, `leftIcon`/`rightIcon` (componente, não elemento), `fullWidth`.
+- **`AppButton`** — altura `h-14` (56px, mesma do `AppInput`), `rounded-lg`, texto 16px. `className` é concatenado por último, então quem precisa de um botão menor dentro de cartão sobrescreve a altura (`RoomCard` usa `h-12 rounded-xl`). Props `variant` (`solid`/`outline`/`link`), `action`, `isLoading`, `loadingText`, `isDisabled`, `leftIcon`/`rightIcon` (componente, não elemento), `fullWidth`.
 - **`AppInput`** — altura `h-14`, `rounded-lg`, borda `typography-300`. Props `label`, `isRequired`, `error`, `helperText`, `secureTextEntry`, `leftIcon`. **Use `isRequired` em vez de escrever `*` no label.**
 - **`AppSpacer`** — espaço vertical por token.
 - **`AppCard`** — wrapper Gluestack, variantes `elevated`/`outline`/`filled`/`ghost`.
@@ -100,6 +100,13 @@ Pressable ganha `active:opacity-70` ou `style={({pressed}) => ({opacity: pressed
 **Estado desabilitado**: `opacity-40` e sem feedback de press.
 
 **Menu contextual**: `Modal transparent animationType="fade"` + overlay `bg-black/10` + dropdown posicionado por `measureInWindow`, `rounded-md`, `min-w-[200px]`, sombra elevada.
+
+**Cartão com linhas**: quando várias informações do mesmo assunto se acumulam, use um cartão só com `overflow-hidden` e linhas de `px-4 py-3.5` separadas por `border-t border-typography-100`, em vez de empilhar cartões. Vale para `ProviderPicker`, o bloco de estado do `RoomDetailScreen` e as linhas do perfil.
+
+**Ação secundária dentro de cartão**: nunca `AppButton` (tem `h-16` e é a ação primária ancorada do rodapé). Duas formas, ambas com alvo de ~44pt:
+
+- Par lado a lado (copiar / compartilhar): `Pressable flex-1 flex-row items-center justify-center gap-2 rounded-xl py-3`, ícone lucide `size={15}`, texto `bodySmall font-medium`. A ação neutra usa `border-typography-100 bg-background-light`; a de destaque, `border-primary-100 bg-primary-50` com texto e ícone em `primary-500`. Implementação de referência: `components/shared/AccessCodeCard.tsx`.
+- Linha isolada: `Pressable` ocupando uma linha do cartão, mesmo `px-4 py-3.5` das demais, ícone 15px + rótulo `bodySmall font-medium`.
 
 Ícones: **`lucide-react-native`** para tudo novo. `@expo/vector-icons/Feather` aparece em código legado (`DocumentCard`) — não propague.
 

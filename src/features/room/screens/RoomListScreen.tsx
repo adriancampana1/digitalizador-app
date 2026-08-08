@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { FlatList, RefreshControl, View } from 'react-native';
 
@@ -15,8 +15,10 @@ import { colors } from '@/theme';
 import { RoomCard } from '../components/RoomCard';
 import { RoomCardSkeleton } from '../components/RoomCardSkeleton';
 import { RoomScreenHeader } from '../components/RoomScreenHeader';
+import { useConnectProvider } from '../hooks/useConnectProvider';
 import { useEnterRoom } from '../hooks/useEnterRoom';
 import { useProviderLabel } from '../hooks/useProviderLabel';
+import { needsProviderConnection } from '../utils';
 
 import type { Room } from '../types';
 
@@ -55,7 +57,51 @@ const RoomListScreen = () => {
   const providerLabel = useProviderLabel();
   const enterRoom = useEnterRoom();
 
+  // Qual card está esperando o consentimento. `useConnectProvider` expõe um
+  // booleano só, que não distingue as linhas da lista.
+  const [connectingRoomId, setConnectingRoomId] = useState<string | null>(null);
+
+  // `connect` é recriado a cada render do hook. Guardado num ref, `handleConnect`
+  // e `renderItem` ficam estáveis e a FlatList não remonta os cards a cada
+  // toque.
+  const { connect } = useConnectProvider();
+  const connectRef = useRef(connect);
+  useEffect(() => {
+    connectRef.current = connect;
+  });
+
   const isFirstLoad = isLoading && rooms.length === 0;
+
+  const openDetail = useCallback(
+    (roomId: string) => navigation.navigate('RoomDetail', { roomId }),
+    [navigation]
+  );
+
+  // Sala sem provedor conectado não é destino: entrar nela quebra toda chamada
+  // de storage. O toque leva ao detalhe, onde conectar e o código de acesso
+  // moram.
+  const handlePress = useCallback(
+    (room: Room) => {
+      if (needsProviderConnection(room)) {
+        openDetail(room.id);
+        return;
+      }
+      enterRoom(room.id);
+    },
+    [enterRoom, openDetail]
+  );
+
+  const handleConnect = useCallback(
+    async (roomId: string) => {
+      setConnectingRoomId(roomId);
+      try {
+        await connectRef.current(roomId);
+      } finally {
+        setConnectingRoomId(null);
+      }
+    },
+    [connectRef]
+  );
 
   const renderItem = useCallback(
     ({ item }: { item: Room }) => (
@@ -63,10 +109,22 @@ const RoomListScreen = () => {
         room={item}
         providerLabel={providerLabel(item.storageProvider)}
         isActive={item.id === activeRoomId}
-        onPress={() => enterRoom(item.id)}
+        onPress={() => handlePress(item)}
+        onOpenDetail={() => openDetail(item.id)}
+        onConnect={
+          item.authMode === 'OAUTH' ? () => handleConnect(item.id) : undefined
+        }
+        isConnecting={connectingRoomId === item.id}
       />
     ),
-    [activeRoomId, enterRoom, providerLabel]
+    [
+      activeRoomId,
+      connectingRoomId,
+      handleConnect,
+      handlePress,
+      openDetail,
+      providerLabel,
+    ]
   );
 
   return (

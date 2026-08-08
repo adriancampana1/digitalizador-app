@@ -24,6 +24,7 @@ export function useFindDocumentsByFolder(folderPath: string) {
       if (isApiError(response)) throw new Error(response.message);
       return response.data.content;
     },
-    enabled: !!folderPath && !!activeRoomId,
+    // folderPath vazio significa raiz, não "ausente" — só o valor nulo desabilita.
+    enabled: folderPath != null && !!activeRoomId,
   });
 }

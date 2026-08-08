@@ -31,8 +31,16 @@ export function useConnectProvider() {
         returnUrl
       );
 
-      // Fechar o navegador é uma decisão do usuário, não um erro: sai calado.
-      if (result.type !== 'success') return;
+      // O deep link nem sempre chega: no Android o sistema pode encerrar a
+      // Custom Tab (app recriado em background) ou o usuário pode voltar pelo
+      // botão do sistema depois de já ter dado o consentimento. Nesses casos o
+      // backend gravou as credenciais e só a UI ficou para trás, então
+      // recarregamos as salas e deixamos o status da sala falar por si — sem
+      // toast, porque não dá para afirmar que conectou.
+      if (result.type !== 'success') {
+        await loadRooms();
+        return;
+      }
 
       const { queryParams } = Linking.parse(result.url);
       if (queryParams?.status === 'error') {

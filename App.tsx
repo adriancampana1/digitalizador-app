@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { registerRoomChangeCallback } from './src/api/roomCallback';
 import { AppBootstrap } from './src/components/base/AppBootstrap';
+import { AppErrorBoundary } from './src/components/base/AppErrorBoundary';
 import { GluestackUIProvider } from './src/components/ui/gluestack-ui-provider';
 
 const queryClient = new QueryClient({
@@ -24,10 +25,6 @@ registerRoomChangeCallback(() => {
     predicate: query => query.queryKey[0] === 'room',
   });
 });
-/**
- * - INSPIRAÇÃO DE DESIGN: https://doc-scanner--adrianphcampana.replit.app
- *
- */
 
 /**
  * `GestureHandlerRootView` é obrigatório: na nova arquitetura o
@@ -45,7 +42,9 @@ export default function App() {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <GluestackUIProvider mode="light">
-            <AppBootstrap />
+            <AppErrorBoundary>
+              <AppBootstrap />
+            </AppErrorBoundary>
           </GluestackUIProvider>
         </QueryClientProvider>
       </SafeAreaProvider>

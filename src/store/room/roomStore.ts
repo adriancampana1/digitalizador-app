@@ -7,6 +7,7 @@ import {
 } from '@/api';
 import { triggerRoomChange } from '@/api/roomCallback';
 import roomHttpService from '@/features/room/http/roomHttpService';
+import { needsProviderConnection } from '@/features/room/utils';
 import { isApiError } from '@/utils/api';
 
 import type { RoomStore } from './types';
@@ -25,7 +26,18 @@ export const useRoomStore = create<RoomStore>()((set, get) => ({
       const rooms = response.data;
       const current = get().activeRoomId;
       const isCurrentValid = rooms.some(room => room.id === current);
-      const nextActive = isCurrentValid ? current : (rooms[0]?.id ?? null);
+
+      // A escolha automática só recai sobre salas utilizáveis: ativar uma sala
+      // que ainda não conectou o provedor aponta o app inteiro para um destino
+      // que falha em toda requisição de storage. Sem nenhuma utilizável,
+      // `activeRoomId` fica null e o gate do RootNavigator leva para RoomList.
+      //
+      // Só o fallback é exigente. Uma sala que já era a ativa continua ativa
+      // mesmo se cair para DISCONNECTED — tirar o usuário de onde ele estava
+      // seria mais confuso do que deixá-lo ver o estado e reconectar.
+      const nextActive = isCurrentValid
+        ? current
+        : (rooms.find(room => !needsProviderConnection(room))?.id ?? null);
 
       if (nextActive && nextActive !== current) {
         await setActiveRoomIdStorage(nextActive);

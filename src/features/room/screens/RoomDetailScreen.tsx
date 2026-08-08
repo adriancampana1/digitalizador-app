@@ -1,18 +1,18 @@
 import { useMemo } from 'react';
 
-import { ScrollView, Share, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { useRoute } from '@react-navigation/native';
-import * as Clipboard from 'expo-clipboard';
-import { Copy, RefreshCw, Share2 } from 'lucide-react-native';
+import { RefreshCw } from 'lucide-react-native';
 
 import { AppButton } from '@/components/base/AppButton';
 import { AppContainer } from '@/components/base/AppContainer';
 import { AppSpacer } from '@/components/base/AppSpacer';
 import { AppText } from '@/components/base/AppText';
-import { useAppToast } from '@/hooks';
+import { AccessCodeCard } from '@/components/shared/AccessCodeCard';
 import type { RootScreenProps } from '@/navigation/types';
 import { useRoomStore } from '@/store/room';
+import { colors } from '@/theme';
 
 import { RoomScreenHeader } from '../components/RoomScreenHeader';
 import { useConnectProvider } from '../hooks/useConnectProvider';
@@ -34,7 +34,6 @@ const RoomDetailScreen = () => {
   const enterRoom = useEnterRoom();
   const providerLabel = useProviderLabel();
   const { connect, isConnecting } = useConnectProvider();
-  const { success: showSuccess } = useAppToast();
 
   const room = useMemo(
     () => rooms.find(item => item.id === roomId),
@@ -70,24 +69,6 @@ const RoomDetailScreen = () => {
   const showConnectAction = canConnect && needsConnection;
   const showReconnectAction = canConnect && !needsConnection;
 
-  const handleCopyCode = async () => {
-    if (!room.accessCode) return;
-    await Clipboard.setStringAsync(room.accessCode);
-    showSuccess('Código copiado');
-  };
-
-  const handleShareCode = async () => {
-    if (!room.accessCode) return;
-    try {
-      await Share.share({
-        message: `Código de acesso da sala ${room.name}: ${room.accessCode}`,
-        title: 'Código de acesso',
-      });
-    } catch {
-      // usuário fechou a folha de compartilhamento
-    }
-  };
-
   return (
     <AppContainer
       variant="safeAreaView"
@@ -104,112 +85,77 @@ const RoomDetailScreen = () => {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: 24, paddingBottom: 16 }}
+        contentContainerStyle={{ paddingTop: 16, paddingBottom: 16 }}
       >
-        <View className="rounded-2xl border border-typography-100 bg-background-card p-4 gap-2">
-          <View className="flex-row items-center gap-2">
-            <ConnectionIcon size={16} color={connection.iconColor} />
-            <AppText variant="bodySmall" bold color={connection.textColor}>
-              {connection.label}
-            </AppText>
-          </View>
-          <AppText variant="caption" color="typography-600">
-            {connectionDetail(room.connectionStatus, room.authMode)}
-          </AppText>
-
-          {room.connectedAccount && (
-            <View className="gap-1 pt-1">
-              <AppText variant="caption" color="muted">
-                Conta conectada
-              </AppText>
-              <AppText variant="bodySmall" color="default" numberOfLines={1}>
-                {room.connectedAccount}
+        {/*
+          Conexão, conta e pasta base são o mesmo assunto — o estado da sala —
+          e vinham em três cartões empilhados, um deles só para uma linha de
+          texto. Um cartão só, com linhas separadas por divisor de 1px, é o
+          mesmo vocabulário do ProviderPicker e dos blocos do perfil.
+        */}
+        <View className="gap-lg">
+          <View className="rounded-2xl border border-typography-100 bg-background-card overflow-hidden">
+            <View className="px-4 py-4 gap-1.5">
+              <View className="flex-row items-center gap-2">
+                <ConnectionIcon size={16} color={connection.iconColor} />
+                <AppText variant="bodySmall" bold color={connection.textColor}>
+                  {connection.label}
+                </AppText>
+              </View>
+              <AppText variant="caption" color="typography-600">
+                {connectionDetail(room.connectionStatus, room.authMode)}
               </AppText>
             </View>
-          )}
 
-          {showReconnectAction && (
-            <AppButton
-              title="Reconectar conta"
-              leftIcon={RefreshCw}
-              variant="outline"
-              fullWidth
-              isLoading={isConnecting}
-              loadingText="Abrindo o Google"
-              onPress={() => connect(room.id)}
-              className="rounded-2xl mt-1"
-            />
+            {room.connectedAccount && (
+              <View className="border-t border-typography-100 px-4 py-3.5 gap-0.5">
+                <AppText variant="caption" color="muted">
+                  Conta conectada
+                </AppText>
+                <AppText variant="bodySmall" color="default" numberOfLines={1}>
+                  {room.connectedAccount}
+                </AppText>
+              </View>
+            )}
+
+            {room.baseFolderPath && (
+              <View className="border-t border-typography-100 px-4 py-3.5 gap-0.5">
+                <AppText variant="caption" color="muted">
+                  Pasta base
+                </AppText>
+                <AppText variant="bodySmall" color="default">
+                  {room.baseFolderPath}
+                </AppText>
+              </View>
+            )}
+
+            {showReconnectAction && (
+              <Pressable
+                onPress={() => connect(room.id)}
+                disabled={isConnecting}
+                accessibilityRole="button"
+                accessibilityLabel="Reconectar conta"
+                accessibilityState={{ disabled: isConnecting }}
+                className={`flex-row items-center gap-2 border-t border-typography-100 px-4 py-3.5 ${
+                  isConnecting ? 'opacity-60' : 'active:opacity-70'
+                }`}
+              >
+                <RefreshCw size={15} color={colors.primary[500]} />
+                <AppText
+                  variant="bodySmall"
+                  color="primary-500"
+                  className="font-medium"
+                >
+                  {isConnecting ? 'Abrindo o Google' : 'Reconectar conta'}
+                </AppText>
+              </Pressable>
+            )}
+          </View>
+
+          {isMaster && room.accessCode && (
+            <AccessCodeCard code={room.accessCode} roomName={room.name} />
           )}
         </View>
-
-        {room.baseFolderPath && (
-          <>
-            <AppSpacer size="md" />
-            <View className="rounded-2xl border border-typography-100 bg-background-card p-4 gap-1">
-              <AppText variant="caption" color="muted">
-                Pasta base
-              </AppText>
-              <AppText variant="bodySmall" color="default">
-                {room.baseFolderPath}
-              </AppText>
-            </View>
-          </>
-        )}
-
-        {room.role === 'MASTER' && room.accessCode && (
-          <>
-            <AppSpacer size="md" />
-            <View className="rounded-2xl border border-typography-100 bg-background-card p-4 gap-3">
-              <View className="gap-1">
-                <AppText
-                  variant="label"
-                  color="muted"
-                  bold
-                  className="tracking-widest uppercase"
-                >
-                  Código de acesso
-                </AppText>
-                <AppText variant="caption" color="typography-600">
-                  Quem tiver este código entra na sala como membro.
-                </AppText>
-              </View>
-
-              <View className="rounded-xl border border-primary-100 bg-primary-50 items-center py-4">
-                <AppText
-                  variant="h3"
-                  color="primary-500"
-                  bold
-                  className="tracking-widest"
-                >
-                  {room.accessCode}
-                </AppText>
-              </View>
-
-              <View className="flex-row gap-2">
-                <View className="flex-1">
-                  <AppButton
-                    title="Copiar"
-                    leftIcon={Copy}
-                    variant="outline"
-                    fullWidth
-                    onPress={handleCopyCode}
-                    className="rounded-2xl"
-                  />
-                </View>
-                <View className="flex-1">
-                  <AppButton
-                    title="Compartilhar"
-                    leftIcon={Share2}
-                    variant="outline"
-                    fullWidth
-                    onPress={handleShareCode}
-                    className="rounded-2xl"
-                  />
-                </View>
-              </View>
-            </View>
-          </>
-        )}
       </ScrollView>
 
       {showConnectAction && (
@@ -230,13 +176,29 @@ const RoomDetailScreen = () => {
         </>
       )}
 
-      <AppButton
-        title={isActive ? 'Ir para a sala' : 'Usar esta sala'}
-        variant={showConnectAction ? 'outline' : 'solid'}
-        fullWidth
-        onPress={() => enterRoom(room.id)}
-        className={showConnectAction ? 'rounded-2xl' : 'rounded-2xl shadow-md'}
-      />
+      {/*
+        Entrar numa sala sem provedor conectado leva a um app que falha em toda
+        chamada de storage: enquanto a conexão não existe, conectar é a única
+        ação oferecida ao master, e ao membro, nenhuma.
+
+        O render condicional também dispensa a `key` que existia aqui. O
+        NativeWind decide os upgrades de estilo no primeiro render de um
+        componente, e trocar `variant`/`className` depois disso imprime um aviso
+        que serializa as props com `JSON.stringify`, desce pelo fiber dos
+        children e estoura nos getters do contexto do React Navigation, com a
+        mensagem enganosa de "Couldn't find a navigation context". Era o que
+        acontecia ao voltar do OAuth, quando este botão saltava de `outline`
+        para `solid`. Montando e desmontando, o upgrade é sempre no render
+        inicial e o variant nunca muda em fiber vivo.
+      */}
+      {!needsConnection && (
+        <AppButton
+          title={isActive ? 'Ir para a sala' : 'Usar esta sala'}
+          fullWidth
+          onPress={() => enterRoom(room.id)}
+          className="rounded-2xl shadow-md"
+        />
+      )}
       <AppSpacer size="md" />
     </AppContainer>
   );

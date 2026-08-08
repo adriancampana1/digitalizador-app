@@ -1,20 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { Pressable, ScrollView, Share, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import * as Clipboard from 'expo-clipboard';
 import {
   ArrowLeft,
   Building2,
   ChevronRight,
-  Copy,
   LogOut,
-  Share2,
 } from 'lucide-react-native';
 
 import { AppContainer } from '@/components/base/AppContainer';
 import { AppText } from '@/components/base/AppText';
+import { AccessCodeCard } from '@/components/shared/AccessCodeCard';
 import { env } from '@/configs/env';
 import { useActiveRoom, useAppNavigation, useAppToast, useAuth } from '@/hooks';
 import { colors } from '@/theme';
@@ -29,7 +27,7 @@ const ProfileScreen = () => {
   const navigation = useAppNavigation();
   const tabBarHeight = useBottomTabBarHeight();
   const { user, logout } = useAuth();
-  const { error, success } = useAppToast();
+  const { error } = useAppToast();
   const activeRoom = useActiveRoom();
 
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -55,24 +53,6 @@ const ProfileScreen = () => {
       screen: 'AppTabs',
       params: { screen: 'Home' },
     });
-  };
-
-  const handleShareCode = async () => {
-    if (!accessCode) return;
-    try {
-      await Share.share({
-        message: `Código de acesso: ${accessCode}`,
-        title: 'Código de acesso',
-      });
-    } catch {
-      // dismissed
-    }
-  };
-
-  const handleCopyCode = async () => {
-    if (!accessCode) return;
-    await Clipboard.setStringAsync(accessCode);
-    success('Código copiado');
   };
 
   const handleLogoutConfirm = async () => {
@@ -187,69 +167,7 @@ const ProfileScreen = () => {
           </View>
 
           {isMaster && accessCode && (
-            <View className="rounded-2xl border border-typography-100 bg-background-card px-5 py-5 gap-4">
-              <View className="gap-1">
-                <AppText
-                  variant="label"
-                  color="muted"
-                  bold
-                  className="tracking-widest uppercase"
-                >
-                  Código de acesso
-                </AppText>
-                <AppText variant="caption" color="muted">
-                  Compartilhe com quem precisa entrar na sala {activeRoom?.name}
-                  .
-                </AppText>
-              </View>
-
-              <View className="gap-3">
-                <View className="rounded-xl border border-primary-100 bg-primary-50 items-center py-4">
-                  <AppText
-                    variant="h3"
-                    color="primary-500"
-                    bold
-                    className="tracking-widest"
-                  >
-                    {accessCode}
-                  </AppText>
-                </View>
-
-                <View className="flex-row gap-2">
-                  <Pressable
-                    onPress={handleCopyCode}
-                    className="flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-typography-100 bg-background-light py-3 active:opacity-70"
-                    accessibilityRole="button"
-                    accessibilityLabel="Copiar código"
-                  >
-                    <Copy size={15} color={colors.typography[600]} />
-                    <AppText
-                      variant="bodySmall"
-                      color="default"
-                      className="font-medium"
-                    >
-                      Copiar
-                    </AppText>
-                  </Pressable>
-
-                  <Pressable
-                    onPress={handleShareCode}
-                    className="flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-primary-100 bg-primary-50 py-3 active:opacity-70"
-                    accessibilityRole="button"
-                    accessibilityLabel="Compartilhar código"
-                  >
-                    <Share2 size={15} color={colors.primary[500]} />
-                    <AppText
-                      variant="bodySmall"
-                      color="primary-500"
-                      className="font-medium"
-                    >
-                      Compartilhar
-                    </AppText>
-                  </Pressable>
-                </View>
-              </View>
-            </View>
+            <AccessCodeCard code={accessCode} roomName={activeRoom?.name} />
           )}
 
           <View className="rounded-2xl border border-error-100 bg-error-50/40 overflow-hidden">

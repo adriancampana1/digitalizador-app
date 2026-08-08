@@ -35,8 +35,17 @@ const RootNavigator = () => {
 
   return (
     <NavigationContainer>
+      {/*
+        `detachInactiveScreens={false}`: o `navigation.reset` de `useEnterRoom`
+        remove rotas enquanto o react-native-screens ainda está no meio da
+        transação de fragmento. A remoção fica pela metade e sobra um `Screen`
+        vazio de tela cheia anexado no topo do container, que engole todos os
+        toques sem lançar erro. Mantendo as telas anexadas, não há transação de
+        detach para ficar pela metade.
+      */}
       <Stack.Navigator
         initialRouteName={initialRouteName}
+        detachInactiveScreens={false}
         screenOptions={{ headerShown: false }}
       >
         {!isAuthenticated ? (

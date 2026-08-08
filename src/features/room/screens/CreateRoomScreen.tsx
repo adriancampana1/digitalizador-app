@@ -95,7 +95,13 @@ const CreateRoomScreen = () => {
 
       const room = response.data;
       await loadRooms();
-      await setActiveRoom(room.id);
+
+      // Sala que ainda não conectou o provedor não vira a sala ativa: ela
+      // falharia em toda chamada de storage. Vira ativa quando o OAuth
+      // concluir, pelo `loadRooms` de `useConnectProvider`.
+      if (room.connectionStatus === 'CONNECTED') {
+        await setActiveRoom(room.id);
+      }
 
       showSuccess(
         'Sala criada',

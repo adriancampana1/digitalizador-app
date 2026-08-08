@@ -36,13 +36,18 @@ export const RoomScreenHeader = ({
         </Pressable>
       )}
 
-      <View className="gap-2xs">
-        <AppText variant="h2" color="primary-500">
+      {/*
+        `h5` + `caption` é o par de título do app inteiro — folder, home, search
+        e os modais usam exatamente este. O `h2` que existia aqui era o único
+        uso desse tamanho em todo o app, e destoava das telas vizinhas.
+      */}
+      <View>
+        <AppText variant="h5" color="default">
           {title}
         </AppText>
 
         {description && (
-          <AppText variant="body" color="muted">
+          <AppText variant="caption" color="muted" className="mt-0.5">
             {description}
           </AppText>
         )}
