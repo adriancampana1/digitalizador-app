@@ -1,7 +1,14 @@
 /* eslint-disable react-native/no-inline-styles */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
-import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StatusBar,
+  type TextInput,
+  View,
+} from 'react-native';
 
 import { ScrollView } from 'react-native-gesture-handler';
 
@@ -10,10 +17,12 @@ import { AppContainer } from '@/components/base/AppContainer';
 import { AppInput } from '@/components/base/AppInput';
 import { AppSpacer } from '@/components/base/AppSpacer';
 import { AppText } from '@/components/base/AppText';
-import { Logo } from '@/components/Logo';
 import { ArrowRightIcon, EyeIcon, EyeOffIcon } from '@/components/ui/icon';
 import { useAppNavigation, useAppToast, useAuth, usePhoneMask } from '@/hooks';
 import { isApiError } from '@/utils/api';
+
+import { AuthHero } from '../components/AuthHero';
+import { AuthSheet } from '../components/AuthSheet';
 
 const LoginScreen = () => {
   const { login, isLoading } = useAuth();
@@ -22,6 +31,8 @@ const LoginScreen = () => {
 
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+
+  const passwordRef = useRef<TextInput>(null);
 
   const navigation = useAppNavigation();
 
@@ -41,52 +52,38 @@ const LoginScreen = () => {
         showError('Erro ao fazer login. Por favor, tente novamente.');
       }
     }
-    return login(phone, password);
   };
+
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <ScrollView
-        contentContainerClassName="flex-grow"
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
+    <View className="flex-1 bg-primary-500">
+      <StatusBar
+        barStyle="light-content"
+        translucent
+        backgroundColor="transparent"
+      />
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <AppContainer
-          flex
-          justifyContent="space-between"
-          className="bg-background-light"
-          alignItems="stretch"
+        <ScrollView
+          contentContainerClassName="flex-grow"
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <View className="absolute top-0 right-0 w-1/2 h-72 bg-typography-100 rounded-bl-[120px] opacity-60" />
+          <AuthHero
+            showLogo
+            title="Digitalizador"
+            subtitle="Entre para digitalizar e consultar os documentos da congregação."
+          />
 
-          <AppContainer
-            paddingVertical="none"
-            paddingHorizontal="none"
-            flex
-            justifyContent="center"
-            backgroundColor="background-light"
-            alignItems="stretch"
-          >
-            <Logo size="2xl" />
-
-            <AppText variant="h1" className="text-primary-500 leading-tight">
-              Digitalizador
-            </AppText>
-            <AppSpacer size="xs" />
-
-            <AppText variant="body">
-              Digitalize seus documentos com precisão e praticidade.
-            </AppText>
-
-            <AppSpacer size="3xl" />
-
+          <AuthSheet>
             <AppContainer
               paddingHorizontal="none"
               paddingVertical="none"
+              backgroundColor="transparent"
               direction="col"
               spacing="md"
+              alignItems="stretch"
             >
               <AppInput
                 label="Telefone"
@@ -94,19 +91,34 @@ const LoginScreen = () => {
                 value={maskedPhone}
                 onChangeText={applyMask}
                 keyboardType="phone-pad"
+                autoComplete="tel"
+                textContentType="telephoneNumber"
+                returnKeyType="next"
+                onSubmitEditing={() => passwordRef.current?.focus()}
+                inputClassName="bg-typography-50"
               />
               <AppInput
+                ref={passwordRef}
                 label="Senha"
                 placeholder="••••••••"
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
+                autoComplete="current-password"
+                textContentType="password"
+                returnKeyType="done"
+                onSubmitEditing={handleLogin}
                 rightIcon={showPassword ? EyeOffIcon : EyeIcon}
                 onRightIconPress={() => setShowPassword(!showPassword)}
+                rightIconLabel={
+                  showPassword ? 'Ocultar senha' : 'Mostrar senha'
+                }
+                inputClassName="bg-typography-50"
               />
             </AppContainer>
 
-            <AppSpacer size="sm" />
+            <View className="flex-1" />
+            <AppSpacer size="xl" />
 
             <AppButton
               title="Entrar"
@@ -116,30 +128,38 @@ const LoginScreen = () => {
               className="rounded-2xl shadow-md"
               isDisabled={isLoading}
               isLoading={isLoading}
+              loadingText="Entrando…"
             />
-          </AppContainer>
 
-          <AppContainer
-            alignItems="center"
-            justifyContent="center"
-            direction="row"
-            wrap
-            paddingHorizontal="none"
-            spacing="xs"
-            className="mb-6"
-          >
-            <AppText variant="bodySmall" className="text-typography-500">
-              {'Não tem uma conta?'}
-            </AppText>
-            <Pressable onPress={handleNavigateToRegister}>
-              <AppText variant="button" className="text-primary-500 underline">
-                Cadastre-se aqui
+            <AppContainer
+              alignItems="center"
+              justifyContent="center"
+              direction="row"
+              wrap
+              paddingHorizontal="none"
+              paddingVertical="none"
+              backgroundColor="transparent"
+              spacing="xs"
+              className="pt-lg"
+            >
+              <AppText variant="bodySmall" className="text-typography-500">
+                Não tem uma conta?
               </AppText>
-            </Pressable>
-          </AppContainer>
-        </AppContainer>
-      </ScrollView>
-    </KeyboardAvoidingView>
+              <Pressable
+                onPress={handleNavigateToRegister}
+                accessibilityRole="button"
+                accessibilityLabel="Criar uma conta"
+                hitSlop={8}
+              >
+                <AppText variant="button" className="text-primary-500">
+                  Cadastre-se
+                </AppText>
+              </Pressable>
+            </AppContainer>
+          </AuthSheet>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </View>
   );
 };
 
