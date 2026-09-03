@@ -4,6 +4,7 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
 import { useAppToast } from '@/hooks';
+import { sanitizeFileName } from '@/utils/fileName';
 
 import { convertPagesToPdf } from '../utils/pdfUtils';
 
@@ -33,7 +34,7 @@ export function useLocalSaveDocument() {
         const extension = outputFormat === 'pdf' ? 'pdf' : 'jpg';
         const mimeType =
           outputFormat === 'pdf' ? 'application/pdf' : 'image/jpeg';
-        const fileName = `${documentName}.${extension}`;
+        const fileName = `${sanitizeFileName(documentName)}.${extension}`;
 
         const canShare = await Sharing.isAvailableAsync();
 

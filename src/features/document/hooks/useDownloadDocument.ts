@@ -6,6 +6,32 @@ import * as Sharing from 'expo-sharing';
 import { getAuthToken } from '@/api/interceptors';
 import { env } from '@/configs/env';
 import { useAppToast } from '@/hooks';
+import { sanitizeFileName } from '@/utils/fileName';
+
+/**
+ * Lê o nome do arquivo do header Content-Disposition.
+ *
+ * O backend envia os dois formatos da RFC 6266: `filename*=UTF-8''<percent-encoded>`
+ * com o nome real acentuado e `filename="..."` em ASCII puro como fallback. O
+ * `filename*` vem primeiro na preferência — só ele preserva "Ata da reunião.pdf".
+ */
+function parseContentDispositionFilename(
+  disposition: string
+): string | undefined {
+  const extended = disposition.match(/filename\*\s*=\s*UTF-8''([^;\n]+)/i)?.[1];
+
+  if (extended) {
+    try {
+      return decodeURIComponent(extended.trim());
+    } catch {
+      return extended.trim();
+    }
+  }
+
+  return disposition
+    .match(/filename\s*=\s*["']?([^"';\n]+)["']?/i)?.[1]
+    ?.trim();
+}
 
 export function useDownloadDocument() {
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
@@ -31,17 +57,15 @@ export function useDownloadDocument() {
         }
 
         const disposition = response.headers.get('content-disposition') ?? '';
-        const match = disposition.match(
-          /filename[^;=\n]*=\s*["']?([^"';\n]+)["']?/i
-        );
-        const resolvedFilename = match?.[1]?.trim() ?? fallbackFilename;
+        const resolvedFilename =
+          parseContentDispositionFilename(disposition) ?? fallbackFilename;
         const mimeType =
           response.headers.get('content-type') ?? 'application/octet-stream';
 
         const arrayBuffer = await response.arrayBuffer();
         const bytes = new Uint8Array(arrayBuffer);
 
-        const file = new File(Paths.cache, resolvedFilename);
+        const file = new File(Paths.cache, sanitizeFileName(resolvedFilename));
 
         file.create({ overwrite: true });
         file.write(bytes);

@@ -1,6 +1,8 @@
 import { File, Paths } from 'expo-file-system';
 import { PDFDocument } from 'pdf-lib';
 
+import { sanitizeFileName } from '@/utils/fileName';
+
 import type { ScannedPage } from '../types';
 
 /**
@@ -47,7 +49,7 @@ export async function convertPagesToPdf(
 
   const pdfBytes = await pdfDoc.save();
 
-  const tempFile = new File(Paths.cache, fileName);
+  const tempFile = new File(Paths.cache, sanitizeFileName(fileName));
   tempFile.create({ overwrite: true });
   tempFile.write(pdfBytes);
 

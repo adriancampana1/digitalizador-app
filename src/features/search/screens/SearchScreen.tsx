@@ -10,6 +10,7 @@ import { FlatList, RefreshControl } from 'react-native-gesture-handler';
 
 import { AppContainer } from '@/components/base/AppContainer';
 import { AppInput } from '@/components/base/AppInput';
+import { AppSpacer } from '@/components/base/AppSpacer';
 import { AppText } from '@/components/base/AppText';
 import DocumentCard from '@/components/shared/DocumentCard';
 import { DocumentCardSkeleton } from '@/components/shared/DocumentCardSkeleton';
@@ -80,6 +81,8 @@ const SearchEmptyState = ({ searchText }: { searchText: string }) => (
     </AppText>
   </AppContainer>
 );
+
+const renderDocumentListSeparator = () => <AppSpacer size="sm" />;
 
 const SearchScreen = () => {
   const navigation = useAppNavigation();
@@ -219,6 +222,7 @@ const SearchScreen = () => {
               onRefresh={searchQuery.refetch}
             />
           }
+          ItemSeparatorComponent={renderDocumentListSeparator}
           contentContainerStyle={{ paddingBottom: tabBarHeight + 40 }}
           showsVerticalScrollIndicator={false}
           className="w-full bg-background-light"

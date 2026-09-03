@@ -11,7 +11,8 @@ import { AppSpacer } from '@/components/base/AppSpacer';
 import { AppText } from '@/components/base/AppText';
 import DocumentCard from '@/components/shared/DocumentCard';
 import { DocumentCardSkeleton } from '@/components/shared/DocumentCardSkeleton';
-import { useDeleteDocument } from '@/features/document/hooks/useDeleteDocument';
+import { DeleteDocumentSheet } from '@/features/document/components/DeleteDocumentSheet';
+import { useDeleteDocumentFlow } from '@/features/document/hooks/useDeleteDocumentFlow';
 import { useDownloadDocument } from '@/features/document/hooks/useDownloadDocument';
 import { useFindDocumentsByFolder } from '@/features/document/hooks/useFindDocumentsByFolder';
 import { useRefreshThumbnail } from '@/features/document/hooks/useRefreshThumbnail';
@@ -93,7 +94,7 @@ const FolderDetailScreen = ({ route }: FolderDetailScreenRouteProp) => {
   const { download, downloadingId } = useDownloadDocument();
   const createFolder = useCreateFolder();
   const deleteFolder = useDeleteFolder();
-  const deleteDocument = useDeleteDocument();
+  const { requestDelete, sheetProps } = useDeleteDocumentFlow();
 
   const isLoading = isLoadingFolders || isLoadingDocuments;
   const isEmpty =
@@ -304,22 +305,7 @@ const FolderDetailScreen = ({ route }: FolderDetailScreenRouteProp) => {
                       }
                       isDownloading={downloadingId === document.id}
                       onDelete={
-                        isMaster
-                          ? () =>
-                              Alert.alert(
-                                'Excluir documento',
-                                `Deseja excluir "${document.title}"?`,
-                                [
-                                  { text: 'Cancelar', style: 'cancel' },
-                                  {
-                                    text: 'Excluir',
-                                    style: 'destructive',
-                                    onPress: () =>
-                                      deleteDocument.mutate(document.id),
-                                  },
-                                ]
-                              )
-                          : undefined
+                        isMaster ? () => requestDelete(document) : undefined
                       }
                     />
                   ))}
@@ -370,6 +356,8 @@ const FolderDetailScreen = ({ route }: FolderDetailScreenRouteProp) => {
           }
         }}
       />
+
+      <DeleteDocumentSheet {...sheetProps} />
     </AppContainer>
   );
 };

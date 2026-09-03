@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import { Alert, StatusBar, TouchableOpacity, View } from 'react-native';
+import { StatusBar, TouchableOpacity, View } from 'react-native';
 
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/native';
@@ -11,7 +11,8 @@ import { AppSpacer } from '@/components/base/AppSpacer';
 import { AppText } from '@/components/base/AppText';
 import DocumentCard from '@/components/shared/DocumentCard';
 import { DocumentCardSkeleton } from '@/components/shared/DocumentCardSkeleton';
-import { useDeleteDocument } from '@/features/document/hooks/useDeleteDocument';
+import { DeleteDocumentSheet } from '@/features/document/components/DeleteDocumentSheet';
+import { useDeleteDocumentFlow } from '@/features/document/hooks/useDeleteDocumentFlow';
 import { useDownloadDocument } from '@/features/document/hooks/useDownloadDocument';
 import { useFindAllDocuments } from '@/features/document/hooks/useFindAllDocuments';
 import { useRefreshThumbnail } from '@/features/document/hooks/useRefreshThumbnail';
@@ -57,7 +58,7 @@ const HomeScreen = () => {
   const { user } = useAuth();
   const activeRoom = useActiveRoom();
   const isMaster = activeRoom?.role === 'MASTER';
-  const deleteDocument = useDeleteDocument();
+  const { requestDelete, sheetProps } = useDeleteDocumentFlow();
   const navigation = useAppNavigation();
   const tabNavigation =
     useNavigation<BottomTabNavigationProp<AppTabParamList>>();
@@ -113,23 +114,7 @@ const HomeScreen = () => {
                   )
                 }
                 isDownloading={downloadingId === item.id}
-                onDelete={
-                  isMaster
-                    ? () =>
-                        Alert.alert(
-                          'Excluir documento',
-                          `Deseja excluir "${item.title}"?`,
-                          [
-                            { text: 'Cancelar', style: 'cancel' },
-                            {
-                              text: 'Excluir',
-                              style: 'destructive',
-                              onPress: () => deleteDocument.mutate(item.id),
-                            },
-                          ]
-                        )
-                    : undefined
-                }
+                onDelete={isMaster ? () => requestDelete(item) : undefined}
               />
             </AppContainer>
           )}
@@ -162,6 +147,8 @@ const HomeScreen = () => {
           className="w-full bg-background-light"
         />
       )}
+
+      <DeleteDocumentSheet {...sheetProps} />
     </AppContainer>
   );
 };
